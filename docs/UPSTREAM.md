@@ -31,7 +31,9 @@ As of 2026-12-06 there is no `LICENSE` file at the root of `2552555/njupt-kb`, a
 
 ## Files changed in this fork
 
-Compared with `ea181ab`, this branch changes:
+Baseline commit: `ea181ab`. Current fork commit: `2e8101a` ("fix: align login contract and replace AI stub").
+
+Compared with `ea181ab`, `ea181ab..2e8101a` changes:
 
 ```
 backend/app/api/ai.py                    local keyword retrieval replaces the canned stub
@@ -49,6 +51,8 @@ frontend/src/app/(app)/ai/page.tsx      call /api/ai/chat and /api/ai/plans
 README.md, README.zh-CN.md, README.zh-Hant.md, README.ja.md
 docs/UPSTREAM.md                        this document
 ```
+
+`git diff --stat ea181ab..2e8101a` reports 17 files changed, 1211 insertions(+), 134 deletions(-). The three backend source files account for 179 changed lines; most of the rest is tests (568 lines), documentation (310 lines) and the frontend contract/UI edits (204 lines).
 
 Everything else under `backend/` and `frontend/` is inherited from `ea181ab`. In particular, the data models, the other API routers, `backend/.env`, `backend/.env.production`, and the remaining frontend pages were not rewritten.
 
