@@ -2,13 +2,14 @@ import { create } from 'zustand';
 import api from '@/lib/api';
 
 interface User {
-  id: number;
+  id: string;
   email: string;
   display_name: string;
   student_id?: string;
   avatar_url?: string;
   points: number;
-  level: number;
+  role: string;
+  is_verified: boolean;
   created_at: string;
 }
 
@@ -27,21 +28,16 @@ interface AuthState {
   fetchUser: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isLoading: true,
   isAuthenticated: false,
 
   login: async (email: string, password: string) => {
-    const formData = new FormData();
-    formData.append('username', email);
-    formData.append('password', password);
-    const res = await api.post('/auth/login', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    const { access_token } = res.data;
-    localStorage.setItem('token', access_token);
-    await get().fetchUser();
+    const res = await api.post('/auth/login', { email, password });
+    const { token, user } = res.data;
+    localStorage.setItem('token', token);
+    set({ user, isAuthenticated: true, isLoading: false });
   },
 
   register: async (data: {

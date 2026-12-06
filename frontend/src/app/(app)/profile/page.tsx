@@ -7,19 +7,14 @@ import {
   User,
   Download,
   Upload,
-  Star,
   Heart,
   Clock,
   Award,
-  TrendingUp,
-  Settings,
-  Edit,
   FileText,
-  MessageSquare,
   Bot,
 } from 'lucide-react';
 import api from '@/lib/api';
-import { formatDate, formatCount, formatFileSize } from '@/lib/utils';
+import { formatDate, formatCount } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -40,31 +35,6 @@ const TABS: { key: TabKey; label: string; icon: React.ComponentType<{ className?
   { key: 'ai-plans', label: 'AI规划', icon: Bot },
 ];
 
-function ActivityHeatmap() {
-  const days = 90;
-  const today = new Date();
-  const cells = Array.from({ length: days }).map((_, i) => {
-    const date = new Date(today);
-    date.setDate(date.getDate() - (days - 1 - i));
-    const level = Math.random() > 0.6 ? Math.floor(Math.random() * 3) + 1 : 0;
-    return { date, level };
-  });
-
-  const levelColors = ['bg-gray-100', 'bg-green-200', 'bg-green-400', 'bg-green-600'];
-
-  return (
-    <div className="flex flex-wrap gap-0.5">
-      {cells.map((cell, i) => (
-        <div
-          key={i}
-          className={`w-3 h-3 rounded-sm ${levelColors[cell.level]}`}
-          title={`${cell.date.toLocaleDateString('zh-CN')}: ${cell.level} 贡献`}
-        />
-      ))}
-    </div>
-  );
-}
-
 export default function ProfilePage() {
   const { user } = useAuthStore();
   const [activeTab, setActiveTab] = useState<TabKey>('uploads');
@@ -81,8 +51,11 @@ export default function ProfilePage() {
 
   const { data, isLoading } = useQuery({
     queryKey: [activeTab, page],
-    queryFn: () =>
-      api.get(`${endpointMap[activeTab]}&page=${page}&page_size=10`).then((r) => r.data),
+    queryFn: () => {
+      const base = endpointMap[activeTab];
+      const separator = base.includes('?') ? '&' : '?';
+      return api.get(`${base}${separator}page=${page}&page_size=10`).then((r) => r.data);
+    },
   });
 
   const items = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
@@ -101,8 +74,8 @@ export default function ProfilePage() {
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-gray-900">{user?.display_name || '用户'}</h2>
-              <Badge color={user?.level && user.level >= 5 ? 'purple' : 'indigo'}>
-                Lv.{user?.level || 1}
+              <Badge color={user?.role === 'admin' ? 'purple' : 'indigo'}>
+                {user?.role === 'admin' ? '管理员' : '学生'}
               </Badge>
             </div>
             <p className="text-sm text-gray-500">{user?.email}</p>
@@ -121,10 +94,10 @@ export default function ProfilePage() {
       {/* Stats row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: '上传数', value: formatCount(user?.points ? Math.floor(user.points / 10) : 0), icon: Upload, color: 'text-blue-600' },
           { label: '积分', value: formatCount(user?.points || 0), icon: Award, color: 'text-amber-600' },
-          { label: '收藏', value: '--', icon: Heart, color: 'text-red-600' },
-          { label: '平均评分', value: user?.level ? `${((user.level / 5) * 5).toFixed(1)}` : '--', icon: Star, color: 'text-yellow-600' },
+          { label: '学号', value: user?.student_id || '--', icon: FileText, color: 'text-blue-600' },
+          { label: '角色', value: user?.role === 'admin' ? '管理员' : '学生', icon: User, color: 'text-indigo-600' },
+          { label: '注册时间', value: user?.created_at ? formatDate(user.created_at) : '--', icon: Clock, color: 'text-gray-600' },
         ].map((stat, i) => {
           const Icon = stat.icon;
           return (
@@ -138,18 +111,6 @@ export default function ProfilePage() {
           );
         })}
       </div>
-
-      {/* Contribution heatmap */}
-      <Card>
-        <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-green-600" /> 近期活动
-        </h3>
-        <ActivityHeatmap />
-        <div className="flex items-center justify-between mt-2 text-xs text-gray-400">
-          <span>{formatDate(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000))}</span>
-          <span>今天</span>
-        </div>
-      </Card>
 
       {/* Tabs */}
       <Card padding="none">
@@ -237,7 +198,7 @@ export default function ProfilePage() {
                   <Card key={i} padding="sm" hover>
                     <div className="flex items-center gap-2">
                       <Bot className="w-4 h-4 text-indigo-600" />
-                      <h4 className="text-sm font-medium text-gray-900">{item.title as string || 'AI规划'}</h4>
+                      <h4 className="text-sm font-medium text-gray-900">{(item.plan_type as string) || 'AI 检索记录'}</h4>
                     </div>
                     <p className="text-xs text-gray-400 mt-1">{formatDate(item.created_at as string)}</p>
                   </Card>

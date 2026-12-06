@@ -1,0 +1,80 @@
+# njupt-kb
+
+[English](README.md) | 简体中文 | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
+
+这是 [2552555/njupt-kb](https://github.com/2552555/njupt-kb) 的 fork，面向南京邮电大学（NJUPT）的校园知识库。学生可以共享课程资料、发布保研经验，并检索已有内容。
+
+维护者：[dreamnight16](https://github.com/dreamnight16)。上游归属、许可证状态以及本 fork 实际改动的文件清单见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+
+## 为什么 fork
+
+上游是 v1.0 快照。前后端登录契约不一致：前端发送 multipart 的 `username`，后端接收 JSON `email` 并返回 `token`，而前端读取 `access_token`。AI 页面使用硬编码预设直接作答，从未调用 API。两条路径都没有自动化测试。本 fork 修复契约，用有边界的本地检索替换虚假的 AI 回答，并补充 API 与权限边界测试。
+
+## 已实现
+
+- FastAPI 后端：SQLAlchemy 异步模型、JWT 认证、资源、积分、评论、收藏、搜索，以及保研/竞赛/转专业/考研栏目。
+- 登录和注册接收 JSON `{email, password}`，返回 `{token, user}`。
+- 资源修改/删除仅限上传者或管理员。下载扣除 2 积分并向上传者奖励 1 积分；积分不足返回 400。
+- `/api/ai/chat` 在生效中的资源和保研经验上做本地关键词检索，返回命中的来源，标记 `model_used="local-keyword-retrieval"`，不声称生成答案，也不调用外部模型 API。
+- Next.js 前端使用 JSON 登录契约，只展示服务端提供的个人资料字段；已移除伪造的活动热力图和等级/评分数值。
+- 27 个 pytest 测试覆盖登录契约、JWT 拒绝路径、资源归属/管理员权限、下载积分和 AI 检索/保存。
+
+## 目录
+
+- `backend/` FastAPI 应用、SQLAlchemy 模型、pytest 测试。
+- `frontend/` Next.js 16 应用（React 19、Zustand、axios）。
+- `docs/UPSTREAM.md` 上游归属与改动边界。
+
+## 后端
+
+需要 Python 3.11 或更高版本；下列测试在 Python 3.14.3 上运行。
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt -r requirements-dev.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+API 监听 `http://localhost:8000`，OpenAPI 文档在 `/docs`，健康检查在 `/api/health`。默认数据库由 `backend/.env` 中的 `DATABASE_URL` 指定为 SQLite 文件。启动时通过 `create_all` 建表，没有迁移文件。
+
+## 前端
+
+需要 Node.js 20 或更高版本（已在 24.14.1 上验证）。
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+界面位于 `http://localhost:3000`，并将 `/api/*` 重写到 `NEXT_PUBLIC_API_URL`（默认 `http://localhost:8000`）。
+
+## 测试
+
+```powershell
+cd backend
+python -m pytest
+```
+
+当前预期结果：`27 passed`。测试使用临时 SQLite 数据库，不使用校园账号或私有数据。
+
+## 使用
+
+1. 使用以 `@njupt.edu.cn` 结尾的邮箱注册；本地创建的测试账号即可。
+2. 登录后可上传或编辑资源，并在搜索页或 AI 页检索匹配的资料与经验帖。
+3. AI 页首条消息会明确说明：这里执行的是本地关键词检索，不生成答案。
+
+## 限制
+
+- 没有 Alembic 迁移；启动时用 `create_all` 建表。
+- 没有 CI 配置。测试和构建仅在 Windows 本地运行。
+- 检索是标题/描述/目标院校/专业/建议上的子串匹配，不是语义检索，也不生成文章。
+- 没有校园 SSO，也没有邮箱验证；注册只检查邮箱域名和密码长度。
+- `backend/.env` 与 `.env.production` 继承自上游且仍被跟踪。不要写入真实密钥；任何部署前都要替换开发用 `SECRET_KEY`。
+- 本 fork 未部署，也未做发布验证。
+
+## 许可证
+
+检查本 fork 时（2026-12-06），上游没有 LICENSE 文件，GitHub API 报告 `license: null`。本仓库不对上游代码重新授权。再分发前请阅读 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

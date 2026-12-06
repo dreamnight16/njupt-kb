@@ -11,12 +11,20 @@ class AIChatRequest(BaseModel):
     session_type: Optional[str] = "general"
 
 
+class AIChatSource(BaseModel):
+    kind: str
+    id: uuid.UUID
+    title: str
+    subtitle: Optional[str] = None
+
+
 class AIChatResponse(BaseModel):
     model_config = {"protected_namespaces": ()}
 
     response: str
     model_used: Optional[str] = None
     tokens_used: Optional[int] = None
+    sources: list[AIChatSource] = []
 
 
 class AIStudyPlanCreate(BaseModel):

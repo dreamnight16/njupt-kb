@@ -7,14 +7,14 @@ import {
   FileText,
   Route,
   Search,
-  Sparkles,
   Save,
   User,
+  Loader2,
 } from 'lucide-react';
+import api from '@/lib/api';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { useAuthStore } from '@/stores/authStore';
 import toast from 'react-hot-toast';
 
 interface Message {
@@ -22,77 +22,77 @@ interface Message {
   content: string;
 }
 
-const PRESET_RESPONSES: Record<string, string> = {
-  '保研':
-    '## 保研通用路径\n\n### 大一\n- 打好数学和英语基础\n- 保持GPA在3.5以上\n- 参加1-2个学生组织\n\n### 大二\n- 开始参加学科竞赛（数学建模、电子设计等）\n- 联系老师参与科研项目\n- 争取发表论文\n\n### 大三\n- 确定目标院校（建议3-5所）\n- 准备夏令营申请材料\n- 提升英语成绩（六级500+或雅思6.5+）\n\n### 大四上\n- 参加夏令营/预推免\n- 准备面试\n- 确认录取结果',
-  '竞赛':
-    '## 南邮推荐竞赛\n\n### 数学类\n- 全国大学生数学建模竞赛（9月）\n- 全国大学生数学竞赛（10月）\n\n### 电子类\n- 全国大学生电子设计竞赛（8月）\n- 嵌入式系统设计大赛\n\n### 计算机类\n- ACM-ICPC国际大学生程序设计竞赛\n- 中国大学生计算机设计大赛\n\n### 创新创业类\n- "互联网+"大学生创新创业大赛\n- "挑战杯"全国大学生课外学术科技作品竞赛',
-  '考研':
-    '## 考研规划建议\n\n### 大二下学期\n- 确定目标院校和专业\n- 开始背单词、学数学\n\n### 大三上学期\n- 系统复习数学（高数、线代、概率）\n- 英语真题训练\n- 专业课第一轮\n\n### 大三下学期\n- 政治开始复习\n- 数学/英语真题二刷\n- 专业课第二轮强化\n\n### 大四上学期\n- 冲刺阶段：全真模拟\n- 查漏补缺\n- 调整心态\n\n**推荐参考书**\n- 数学：李永乐复习全书\n- 英语：张剑黄皮书\n- 政治：肖秀荣系列',
-};
-
 const MODES = [
-  { key: 'summary', label: '资料总结', icon: FileText },
-  { key: 'plan', label: '路线规划', icon: Route },
-  { key: 'search', label: '智能搜索', icon: Search },
+  { key: 'resources', label: '资料检索', icon: FileText },
+  { key: 'experiences', label: '经验检索', icon: Route },
+  { key: 'all', label: '全部检索', icon: Search },
 ];
 
-const QUICK_QUERIES = ['保研', '竞赛', '考研'];
+const QUICK_QUERIES = ['保研经验', '竞赛资料', '考研'];
+
+const INITIAL_MESSAGE =
+  '这是本地关键词检索，不调用大模型，也不会生成答案。检索范围是库内已上传资源的标题、描述，以及保研经验的目标院校、目标专业和建议；没有匹配记录时会明确提示。';
 
 export default function AIPage() {
+  const { isAuthenticated } = useAuthStore();
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: '你好！我是南邮知识库AI助手。我可以帮你：\n- 📝 **资料总结**：总结上传的学习资料\n- 🎯 **路线规划**：规划保研/考研/竞赛路线\n- 🔍 **智能搜索**：帮你找到需要的资料\n\n请选择模式或直接提问！' },
+    { role: 'assistant', content: INITIAL_MESSAGE },
   ]);
   const [input, setInput] = useState('');
-  const [mode, setMode] = useState('plan');
+  const [mode, setMode] = useState('all');
+  const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const handleSend = () => {
-    if (!input.trim()) return;
+  const handleSend = async () => {
+    const text = input.trim();
+    if (!text || loading) return;
 
-    const userMsg: Message = { role: 'user', content: input };
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages((prev) => [...prev, { role: 'user', content: text }]);
     setInput('');
-
-    // Check for quick queries
-    setTimeout(() => {
-      let response = '';
-      for (const [key, value] of Object.entries(PRESET_RESPONSES)) {
-        if (input.includes(key)) {
-          response = value;
-          break;
-        }
-      }
-
-      if (!response) {
-        if (mode === 'plan') {
-          response = '## AI路线规划\n\n根据你的描述，我建议以下路径：\n\n1. **基础阶段**：夯实核心课程基础\n2. **提升阶段**：参与科研/竞赛积累经验\n3. **冲刺阶段**：针对性准备目标\n\n如需更详细的规划，请提供：\n- 当前年级和专业\n- 目标方向（保研/考研/就业）\n- 目前的GPA和竞赛经历';
-        } else if (mode === 'search') {
-          response = '## 智能搜索结果\n\n正在搜索相关资源...\n\n请提供更具体的搜索关键词，例如：\n- "大一 高等数学 期末试卷"\n- "通信工程 保研经验"\n- "数据结构 复习笔记"';
-        } else {
-          response = '## 资料总结\n\n请上传或指定需要总结的资料。我可以帮你：\n- 提取关键知识点\n- 生成思维导图结构\n- 标注重点和难点\n\n目前支持：PDF、PPT、Word文档';
-        }
-      }
-
-      const aiMsg: Message = { role: 'assistant', content: response };
-      setMessages((prev) => [...prev, aiMsg]);
-    }, 800);
+    setLoading(true);
+    try {
+      const res = await api.post('/ai/chat', { message: text, session_type: mode });
+      setMessages((prev) => [...prev, { role: 'assistant', content: res.data.response }]);
+    } catch {
+      toast.error('检索失败，请稍后重试');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleQuickQuery = (query: string) => {
     setInput(query);
   };
 
-  const handleSavePlan = () => {
-    toast.success('规划已保存到个人中心');
+  const handleSavePlan = async () => {
+    if (!isAuthenticated) {
+      toast.error('请先登录');
+      return;
+    }
+    const lastUser = [...messages].reverse().find((msg) => msg.role === 'user');
+    const lastAssistant = [...messages].reverse().find((msg) => msg.role === 'assistant');
+    if (!lastUser || !lastAssistant) {
+      toast.error('请先进行一次检索');
+      return;
+    }
+
+    try {
+      await api.post('/ai/plans', {
+        plan_type: mode,
+        input_params: { query: lastUser.content },
+        plan_content: { text: lastAssistant.content },
+      });
+      toast.success('检索记录已保存');
+    } catch {
+      toast.error('保存失败，请稍后重试');
+    }
   };
 
   const renderMessageContent = (content: string) => {
-    // Simple markdown-like rendering
     const lines = content.split('\n');
     return lines.map((line, i) => {
       if (line.startsWith('## ')) {
@@ -111,6 +111,8 @@ export default function AIPage() {
       return <p key={i} className="text-sm text-gray-600">{line}</p>;
     });
   };
+
+  const activeMode = MODES.find((m) => m.key === mode);
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 h-[calc(100vh-12rem)] flex flex-col">
@@ -166,6 +168,11 @@ export default function AIPage() {
               )}
             </div>
           ))}
+          {loading && (
+            <div className="flex items-center gap-2 text-xs text-gray-400">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" /> 正在检索库内记录
+            </div>
+          )}
           <div ref={messagesEndRef} />
         </div>
 
@@ -191,25 +198,21 @@ export default function AIPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              placeholder={
-                mode === 'plan' ? '描述你的情况，如：大一电子想保研清华' :
-                mode === 'search' ? '输入你想要的资料关键词' :
-                '请上传或描述你需要总结的资料'
-              }
+              placeholder={`在${activeMode?.label || '库内'}中检索关键词`}
               className="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
             />
-            <Button onClick={handleSend} disabled={!input.trim()}>
-              <Send className="w-4 h-4" />
+            <Button onClick={handleSend} disabled={!input.trim() || loading}>
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
           </div>
         </div>
       </Card>
 
       {/* Save plan button */}
-      {messages.length > 2 && (
+      {messages.some((msg) => msg.role === 'user') && (
         <div className="flex justify-center">
-          <Button variant="secondary" size="sm" onClick={handleSavePlan}>
-            <Save className="w-4 h-4 mr-1.5" /> 保存此规划
+          <Button variant="secondary" size="sm" onClick={handleSavePlan} disabled={loading}>
+            <Save className="w-4 h-4 mr-1.5" /> 保存检索记录
           </Button>
         </div>
       )}
