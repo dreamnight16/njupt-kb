@@ -31,7 +31,7 @@ As of 2026-12-06 there is no `LICENSE` file at the root of `2552555/njupt-kb`, a
 
 ## Files changed in this fork
 
-Baseline commit: `ea181ab`. Current fork commit: `2e8101a` ("fix: align login contract and replace AI stub").
+Baseline commit: `ea181ab`. The feature commit is `2e8101a` ("fix: align login contract and replace AI stub"); the branch tip also contains a documentation commit.
 
 Compared with `ea181ab`, `ea181ab..2e8101a` changes:
 
