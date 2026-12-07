@@ -15,21 +15,19 @@ const queryClient = new QueryClient({
   },
 });
 
-function AuthInitializer({ children }: { children: React.ReactNode }) {
-  const { fetchUser, isLoading } = useAuthStore();
-  const [initialized, setInitialized] = useState(false);
+function Boot({ children }: { children: React.ReactNode }) {
+  const fetchUser = useAuthStore((state) => state.fetchUser);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    fetchUser().finally(() => setInitialized(true));
+    fetchUser().finally(() => setReady(true));
   }, [fetchUser]);
 
-  if (!initialized || isLoading) {
+  if (!ready) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-gray-500">加载中...</p>
-        </div>
+      <div className="kb-boot" role="status">
+        <span className="mono">NJUPT / ARCHIVE</span>
+        <strong>正在校验本地会话…</strong>
       </div>
     );
   }
@@ -40,21 +38,22 @@ function AuthInitializer({ children }: { children: React.ReactNode }) {
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthInitializer>
+      <Boot>
         {children}
         <Toaster
-          position="top-center"
+          position="bottom-center"
           toastOptions={{
-            duration: 3000,
+            duration: 2600,
             style: {
-              borderRadius: '12px',
-              background: '#1f2937',
-              color: '#fff',
-              fontSize: '14px',
+              borderRadius: '16px 16px 16px 5px',
+              background: '#12101f',
+              color: '#fff8e7',
+              fontSize: '13px',
+              border: '1.5px solid #12101f',
             },
           }}
         />
-      </AuthInitializer>
+      </Boot>
     </QueryClientProvider>
   );
 }

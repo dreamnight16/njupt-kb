@@ -31,7 +31,7 @@ As of 2026-12-06 there is no `LICENSE` file at the root of `2552555/njupt-kb`, a
 
 ## Files changed in this fork
 
-Baseline commit: `ea181ab`. The branch contains the contract/AI commit `2e8101a` ("fix: align login contract and replace AI stub"), the authentication hardening commit `84c163a` ("fix: harden authentication defaults"), and a documentation commit that records this boundary.
+Baseline commit: `ea181ab`. The branch contains the contract/AI commit `2e8101a` ("fix: align login contract and replace AI stub"), the authentication hardening commit `84c163a` ("fix: harden authentication defaults"), documentation commits that record this boundary, and the DNDL 2.0 frontend migration described below.
 
 Compared with `ea181ab`, `ea181ab..2e8101a` changes:
 
@@ -71,7 +71,33 @@ README.md, README.zh-CN.md, README.zh-Hant.md, README.ja.md
 
 The hardening uses only the Python standard library (`hashlib.scrypt`, `hmac`, `secrets`); no new runtime dependency was added. The full backend suite reports 40 passed.
 
-Everything else under `backend/` and `frontend/` is inherited from `ea181ab`. In particular, the data models, the other API routers, the root `.env.production`, and the remaining frontend pages were not rewritten. `backend/.env` was inherited but is removed by `84c163a`.
+
+### DNDL 2.0 frontend migration
+
+The DNDL migration commit is the commit that adds `docs/DNDL-OBJECTS.md`. It does not change backend behaviour or any upstream data model. It changes:
+
+```
+frontend/public/dndl/                        vendored DNDL 2.0 CSS/JS/tokens/fonts, unmodified
+frontend/src/kb.css                          product page composition
+frontend/src/app/globals.css                 Tailwind entry and base reset; no token values redefined
+frontend/src/app/layout.tsx                  DNDL stylesheet/script and product context
+frontend/src/app/providers.tsx               client boot
+frontend/src/components/DndlBridge.tsx       DNDL.init() after client navigation
+frontend/src/components/kb/parts.tsx         page/section/empty/error/loading/pager primitives
+frontend/src/lib/format.ts                   resource-type labels
+frontend/src/types/index.ts                  Window.DNDL typing
+frontend/src/app/page.tsx                    deleted (duplicate "/" route with (app)/page.tsx)
+frontend/src/app/(app)/*.tsx                 all 12 application pages recomposed
+frontend/src/app/(auth)/*.tsx                login, register, auth layout
+frontend/src/lib/api.ts                      keep login/register 401s on the form
+docs/screenshots/                            eight 1440x900 / 390x844 screenshots
+docs/DNDL-OBJECTS.md                         object-to-surface map and token roles
+README.md, README.zh-CN.md, README.zh-Hant.md, README.ja.md
+```
+
+The DNDL files are served from this fork's frontend origin but are not relicensed by this fork; see the license section above. Screenshots were taken from a local build with synthetic data only.
+
+All backend source apart from the files listed above is inherited from `ea181ab`: the data models, the other API routers and the root `.env.production` were not rewritten. `backend/.env` was inherited but is removed by `84c163a`. The frontend application pages have been recomposed for DNDL 2.0; the inherited `frontend/README.md` is create-next-app boilerplate and is not the project README.
 
 ## Protecting the boundary
 

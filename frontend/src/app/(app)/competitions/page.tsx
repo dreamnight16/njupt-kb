@@ -1,161 +1,110 @@
 'use client';
 
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import {
-  Trophy,
-  Star,
-  Calendar,
-  Users,
-  Award,
-  ChevronDown,
-  ChevronUp,
-  MapPin,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, ExternalLink, Trophy } from 'lucide-react';
 import api from '@/lib/api';
-import { formatDate, formatCount } from '@/lib/utils';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { SkeletonCard } from '@/components/ui/Skeleton';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { StarRating } from '@/components/ui/StarRating';
-
-const CATEGORIES = [
-  { key: '', label: '全部' },
-  { key: '数学类', label: '数学类' },
-  { key: '电子类', label: '电子类' },
-  { key: '计算机类', label: '计算机类' },
-  { key: '创新创业类', label: '创新创业类' },
-];
+import type { Competition } from '@/types';
+import { EmptyState, ErrorNote, Loading } from '@/components/kb/parts';
 
 export default function CompetitionsPage() {
+  const [items, setItems] = useState<Competition[]>([]);
   const [category, setCategory] = useState('');
-  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const { data: competitionsData, isLoading } = useQuery({
-    queryKey: ['competitions', category],
-    queryFn: () => {
-      const params = new URLSearchParams();
-      if (category) params.set('category', category);
-      return api.get(`/competitions?${params.toString()}`).then((r) => r.data);
-    },
-  });
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError('');
+      try {
+        const response = await api.get('/competitions', { params: category ? { category } : {} });
+        if (!cancelled) setItems(Array.isArray(response.data) ? response.data : []);
+      } catch {
+        if (!cancelled) setError('竞赛目录没有加载成功。');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [category, reloadKey]);
 
-  const competitions = Array.isArray(competitionsData?.items)
-    ? competitionsData.items
-    : Array.isArray(competitionsData)
-    ? competitionsData
-    : [];
+  const categories = Array.from(new Set(items.map((item) => item.category).filter(Boolean))) as string[];
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">竞赛地图</h1>
+    <div className="kb-page">
+      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
+      <header className="kb-pagehead">
+        <div>
+          <p className="kb-kicker">COMPETITION / 竞赛目录</p>
+          <h1>竞赛信息索引</h1>
+          <p className="kb-lede">
+            收录赛事级别、主办方、报名与比赛周期、适合专业和校内联系人。
+            官网链接为外部页面，信息以主办方最新通知为准。
+          </p>
+        </div>
+        <aside className="kb-pagehead-aside">
+          <span className="mono">EXTERNAL LINKS / VERIFY AT SOURCE</span>
+        </aside>
+      </header>
 
-      {/* Category tabs */}
-      <div className="flex flex-wrap gap-1.5">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat.key}
-            onClick={() => setCategory(cat.key)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-              category === cat.key
-                ? 'bg-indigo-600 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-          >
-            {cat.label}
-          </button>
-        ))}
+      <div className="kb-toolbar">
+        <label className="kb-select">
+          <Trophy aria-hidden="true" />
+          <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="按类别筛选">
+            <option value="">全部类别</option>
+            {categories.map((value) => (
+              <option key={value} value={value}>{value}</option>
+            ))}
+          </select>
+        </label>
+        <span className="kb-meta">{items.length} 项赛事</span>
       </div>
 
-      {/* Competition grid */}
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
-        </div>
-      ) : competitions.length === 0 ? (
-        <EmptyState icon={Trophy} title="暂无竞赛数据" description="竞赛数据正在收集中" />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {competitions.map((comp: Record<string, unknown>, i: number) => {
-            const isExpanded = expandedId === (comp.id as number);
-            return (
-              <Card key={i} hover={!isExpanded} padding={isExpanded ? 'lg' : 'md'}>
-                {/* Card header */}
-                <div
-                  className="cursor-pointer"
-                  onClick={() => setExpandedId(isExpanded ? null : (comp.id as number))}
-                >
-                  <div className="flex items-start justify-between">
-                    <Trophy className="w-8 h-8 text-amber-500 flex-shrink-0" />
-                    <button className="text-gray-400">
-                      {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                    </button>
-                  </div>
-                  <h3 className="text-sm font-semibold text-gray-900 mt-3">
-                    {comp.name as string}
-                  </h3>
-                  <div className="flex items-center gap-2 mt-2">
-                    <StarRating rating={(comp.difficulty as number) || 3} size="sm" />
-                    <span className="text-xs text-gray-400">
-                      {comp.category as string}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
-                      {comp.registration_period as string || '待定'}
-                    </span>
-                    {comp.njupt_winners_count != null && (
-                      <span className="flex items-center gap-1">
-                        <Award className="w-3 h-3" />
-                        获奖人数: {comp.njupt_winners_count as number}
-                      </span>
-                    )}
-                  </div>
-                </div>
+      {error ? <ErrorNote message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : null}
+      {loading ? <Loading label="正在读取竞赛目录…" /> : null}
 
-                {/* Expanded content */}
-                {isExpanded && (
-                  <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
-                    {comp.description ? (
-                      <div>
-                        <h4 className="text-xs font-semibold text-gray-700 mb-1">竞赛简介</h4>
-                        <p className="text-sm text-gray-600 leading-relaxed">
-                          {String(comp.description)}
-                        </p>
-                      </div>
-                    ) : null}
-                    {comp.suitable_majors ? (
-                      <div>
-                        <h4 className="text-xs font-semibold text-gray-700 mb-1">适合专业</h4>
-                        <div className="flex flex-wrap gap-1">
-                          {String(comp.suitable_majors).split(',').map((major: string, j: number) => (
-                            <Badge key={j} color="blue">{major.trim()}</Badge>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-                    {comp.resource_links ? (
-                      <div>
-                        <h4 className="text-xs font-semibold text-gray-700 mb-1">参考资料</h4>
-                        <a
-                          href={String(comp.resource_links)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-indigo-600 hover:text-indigo-700"
-                        >
-                          查看详情 →
-                        </a>
-                      </div>
-                    ) : null}
-                  </div>
-                )}
-              </Card>
-            );
-          })}
+      {!loading && items.length === 0 ? (
+        <EmptyState
+          title="竞赛目录为空"
+          description="当前分类下没有记录。目录内容需要真实赛事信息，页面不会生成示例赛事。"
+        />
+      ) : null}
+
+      {!loading && items.length > 0 ? (
+        <div className="kb-cards kb-cards-2">
+          {items.map((competition) => (
+            <article key={competition.id} className="kb-card">
+              <div className="kb-card-top">
+                <span className="kb-pill">{competition.category || '未分类'}</span>
+                <span className="mono">LEVEL {competition.difficulty ?? '—'}</span>
+              </div>
+              <h2>{competition.name}</h2>
+              <p>{competition.description || '暂无描述。'}</p>
+              <dl className="kb-facts">
+                <div><dt>主办方</dt><dd>{competition.organizer || '未标注'}</dd></div>
+                <div><dt>报名周期</dt><dd>{competition.registration_period || '未标注'}</dd></div>
+                <div><dt>比赛周期</dt><dd>{competition.competition_period || '未标注'}</dd></div>
+                <div><dt>队伍规模</dt><dd>{competition.team_size || '未标注'}</dd></div>
+                <div><dt>校内联系</dt><dd>{competition.njupt_contact || '未标注'}</dd></div>
+                <div><dt>校内获奖</dt><dd>{competition.njupt_winners_count ?? '未统计'} 项</dd></div>
+              </dl>
+              {competition.official_url ? (
+                <a href={competition.official_url} target="_blank" rel="noreferrer" className="d-btn soft">
+                  打开官网 <ExternalLink aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="kb-meta">暂无官网链接，请以校内通知为准。</span>
+              )}
+            </article>
+          ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

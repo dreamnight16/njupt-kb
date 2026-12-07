@@ -3,93 +3,104 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { BookOpen } from 'lucide-react';
+import { ArrowUpRight, LockKeyhole } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuthStore();
+  const login = useAuthStore((state) => state.login);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
-  const validate = () => {
-    const errs: typeof errors = {};
-    if (!email) errs.email = '请输入邮箱';
-    if (!password) errs.password = '请输入密码';
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-    setIsLoading(true);
-    try {
-      await login(email, password);
-      toast.success('登录成功！');
-      router.push('/');
-    } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || '登录失败，请检查邮箱和密码';
-      toast.error(msg);
-    } finally {
-      setIsLoading(false);
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    if (!email || !password) {
+      setError('邮箱和密码都要填。');
+      return;
     }
-  };
+    setPending(true);
+    try {
+      await login(email.trim(), password);
+      router.replace('/');
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      if (detail === 'Invalid email or password') {
+        setError('邮箱或密码不正确。');
+      } else if (detail === 'Too many login attempts. Try again later.') {
+        setError('尝试次数过多，请稍后再试。');
+      } else {
+        setError(detail || '登录失败：邮箱或密码不正确，或后端服务未启动。');
+      }
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <div className="w-full max-w-md">
-      <div className="bg-white rounded-2xl shadow-xl p-8">
-        {/* Branding */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 mb-4">
-            <BookOpen className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900">南邮知识库</h1>
-          <p className="text-sm text-gray-500 mt-1">NJUPT Knowledge Base</p>
-          <p className="text-sm text-gray-400 mt-2">南京邮电大学最大的学生成长资料平台</p>
+    <div className="kb-split">
+      <section className="kb-auth-side">
+        <div className="kb-top-name">
+          <strong style={{ fontFamily: 'var(--type-mono)', fontSize: 11, letterSpacing: '.14em' }}>
+            NJUPT / KNOWLEDGE ARCHIVE
+          </strong>
         </div>
+        <div>
+          <p className="kb-kicker" style={{ color: 'var(--sys-bg)' }}>开放 · 可检索 · 有来源</p>
+          <h1>知<br />库</h1>
+          <p>
+            课程试卷、保研政策、竞赛信息与转专业记录。每条数据都标明来源；
+            没有数据时显示为空，不用占位内容冒充统计。
+          </p>
+        </div>
+        <p className="mono" style={{ opacity: 0.55 }}>FORK BOUNDARY / LOCAL ONLY</p>
+      </section>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="邮箱"
-            type="email"
-            placeholder="your@njupt.edu.cn"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={errors.email}
-          />
-          <Input
-            label="密码"
-            type="password"
-            placeholder="请输入密码"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={errors.password}
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            className="w-full"
-            isLoading={isLoading}
-          >
-            登录
-          </Button>
+      <section className="kb-auth-form">
+        <form onSubmit={onSubmit} noValidate>
+          <span className="mono">MEMBER ACCESS</span>
+          <h2>登录知识库</h2>
+          <p style={{ margin: 0, color: 'var(--sys-muted)', fontSize: 13 }}>
+            使用本站注册的账号。系统不保存南邮统一身份认证凭据。
+          </p>
+          {error ? <div className="kb-error" role="alert">{error}</div> : null}
+          <div className="kb-field">
+            <label htmlFor="login-email">邮箱</label>
+            <input
+              id="login-email"
+              className="kb-input"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="name@njupt.edu.cn"
+            />
+          </div>
+          <div className="kb-field">
+            <label htmlFor="login-password">密码</label>
+            <input
+              id="login-password"
+              className="kb-input"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="至少 6 位"
+            />
+          </div>
+          <button type="submit" className="d-btn" disabled={pending}>
+            <LockKeyhole aria-hidden="true" />
+            {pending ? '正在校验…' : '进入知识库'}
+          </button>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--sys-muted)' }}>
+            还没有账号？<Link href="/register" style={{ color: 'var(--sys-primary)', fontWeight: 800 }}>注册</Link>
+            <span style={{ margin: '0 8px' }}>·</span>
+            <Link href="/" style={{ fontWeight: 700 }}>返回公开首页 <ArrowUpRight style={{ display: 'inline', width: 12, height: 12 }} /></Link>
+          </p>
         </form>
-
-        <p className="text-center text-sm text-gray-500 mt-6">
-          还没有账号？{' '}
-          <Link href="/register" className="text-indigo-600 hover:text-indigo-700 font-medium">
-            立即注册
-          </Link>
-        </p>
-      </div>
+      </section>
     </div>
   );
 }

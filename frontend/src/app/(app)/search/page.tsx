@@ -1,215 +1,147 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  Search,
-  Download,
-  Eye,
-  Heart,
-  FileText,
-  GraduationCap,
-  Trophy,
-  ArrowRightLeft,
-} from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 import api from '@/lib/api';
-import { formatDate, formatCount, getResourceTypeInfo } from '@/lib/utils';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { SkeletonCard } from '@/components/ui/Skeleton';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { StarRating } from '@/components/ui/StarRating';
-import { ResourceTypeIcon } from '@/components/ui/ResourceTypeIcon';
+import type { SearchResult } from '@/types';
+import { EmptyState, ErrorNote, Loading } from '@/components/kb/parts';
 
-const TYPE_FILTERS = [
-  { key: '', label: '全部', icon: Search },
-  { key: 'resource', label: '资源', icon: FileText },
-  { key: 'baoyan', label: '保研经验', icon: GraduationCap },
-  { key: 'competition', label: '竞赛', icon: Trophy },
-  { key: 'transfer', label: '转专业案例', icon: ArrowRightLeft },
-];
+type SearchType = 'all' | 'resources' | 'experiences';
 
 export default function SearchPage() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const initialQuery = searchParams.get('q') || '';
-  const [searchInput, setSearchInput] = useState(initialQuery);
-  const [query, setQuery] = useState(initialQuery);
-  const [typeFilter, setTypeFilter] = useState('');
+  const [q, setQ] = useState('');
+  const [type, setType] = useState<SearchType>('all');
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [searched, setSearched] = useState(false);
+
+  async function run(term: string, searchType: SearchType) {
+    if (!term.trim()) {
+      setResults([]);
+      setSearched(false);
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const response = await api.get('/search', { params: { q: term.trim(), type: searchType, limit: 30 } });
+      setResults(Array.isArray(response.data?.results) ? response.data.results : []);
+      setSearched(true);
+    } catch {
+      setResults([]);
+      setError('搜索接口不可用。请确认后端已启动。');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    setSearchInput(initialQuery);
-    setQuery(initialQuery);
-  }, [initialQuery]);
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['search', query, typeFilter],
-    queryFn: () => {
-      if (!query.trim()) return { items: [] };
-      const params = new URLSearchParams();
-      params.set('q', query);
-      if (typeFilter) params.set('type', typeFilter);
-      params.set('page_size', '20');
-      return api.get(`/search?${params.toString()}`).then((r) => r.data);
-    },
-    enabled: !!query.trim(),
-  });
-
-  const results = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : [];
-
-  const handleSearch = () => {
-    if (searchInput.trim()) {
-      setQuery(searchInput);
-      router.push(`/search?q=${encodeURIComponent(searchInput)}`);
-    }
-  };
-
-  const highlightText = (text: string, highlight: string) => {
-    if (!highlight || !text) return text;
-    const regex = new RegExp(`(${highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-    const parts = text.split(regex);
-    return parts.map((part, i) =>
-      regex.test(part) ? (
-        <mark key={i} className="bg-yellow-200 text-yellow-900 rounded px-0.5">
-          {part}
-        </mark>
-      ) : (
-        part
-      )
-    );
-  };
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('q') || '';
+    setQ(initial);
+    if (initial) run(initial, 'all');
+    // The query only seeds the box once; later searches are explicit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Search input */}
-      <div className="flex gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            placeholder="搜索试卷、经验、竞赛..."
-            className="w-full pl-12 pr-4 py-3 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none shadow-sm"
-          />
-        </div>
-        <button
-          onClick={handleSearch}
-          className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors font-medium text-sm"
-        >
-          搜索
-        </button>
-      </div>
-
-      {/* Type filters */}
-      <div className="flex flex-wrap gap-1.5">
-        {TYPE_FILTERS.map((f) => {
-          const Icon = f.icon;
-          return (
-            <button
-              key={f.key}
-              onClick={() => setTypeFilter(f.key)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-                typeFilter === f.key
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {f.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Results */}
-      {!query.trim() ? (
-        <EmptyState
-          icon={Search}
-          title="搜索南邮知识库"
-          description="输入关键词搜索试卷、保研经验、竞赛资料等"
-        />
-      ) : isLoading ? (
-        <div className="space-y-4">
-          {Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)}
-        </div>
-      ) : results.length === 0 ? (
-        <EmptyState
-          icon={Search}
-          title="未找到相关结果"
-          description={`没有找到与「${query}」相关的内容，请尝试其他关键词`}
-        />
-      ) : (
-        <div className="space-y-4">
-          <p className="text-sm text-gray-500">
-            找到 <span className="font-medium text-gray-900">{results.length}</span> 条与「
-            <span className="font-medium text-gray-900">{query}</span>」相关的结果
+    <div className="kb-page">
+      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
+      <header className="kb-pagehead">
+        <div>
+          <p className="kb-kicker">SEARCH / 全库检索</p>
+          <h1>搜索资料与经验</h1>
+          <p className="kb-lede">
+            检索课程资料的标题/描述，以及保研经验的目标院校、专业和建议。
+            结果由后端全文匹配返回，不生成摘要。
           </p>
-          {results.map((item: Record<string, unknown>, i: number) => {
-            const itemType = item.type as string || 'resource';
-            const typeInfo = getResourceTypeInfo((item.resource_type as string) || 'other');
-            const href =
-              itemType === 'baoyan'
-                ? '/baoyan'
-                : itemType === 'competition'
-                ? '/competitions'
-                : itemType === 'transfer'
-                ? '/transfer'
-                : `/resources/${item.id}`;
-
-            return (
-              <Link
-                key={i}
-                href={href}
-                className="block bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md hover:border-gray-300 transition-all"
-              >
-                <div className="flex items-start gap-4">
-                  <ResourceTypeIcon type={(item.resource_type as string) || 'other'} size="md" />
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-semibold text-gray-900 line-clamp-1">
-                      {highlightText(item.title as string || '', query)}
-                    </h3>
-                    {item.description ? (
-                      <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-                        {highlightText(String(item.description), query)}
-                      </p>
-                    ) : null}
-                    <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-400">
-                      {item.download_count != null && (
-                        <span className="flex items-center gap-0.5">
-                          <Download className="w-3 h-3" /> {formatCount(item.download_count as number)}
-                        </span>
-                      )}
-                      {item.view_count != null && (
-                        <span className="flex items-center gap-0.5">
-                          <Eye className="w-3 h-3" /> {formatCount(item.view_count as number)}
-                        </span>
-                      )}
-                      {item.like_count != null && (
-                        <span className="flex items-center gap-0.5">
-                          <Heart className="w-3 h-3" /> {formatCount(item.like_count as number)}
-                        </span>
-                      )}
-                      {item.avg_rating != null && (
-                        <StarRating rating={item.avg_rating as number} size="sm" showValue />
-                      )}
-                      {item.resource_type ? (
-                        <Badge color="gray">{typeInfo.label}</Badge>
-                      ) : null}
-                      {item.created_at ? (
-                        <span>{formatDate(String(item.created_at))}</span>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
         </div>
-      )}
+      </header>
+
+      <form
+        className="kb-search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          run(q, type);
+        }}
+        role="search"
+      >
+        <Search aria-hidden="true" />
+        <input
+          value={q}
+          onChange={(event) => setQ(event.target.value)}
+          placeholder="输入课程名、资料主题、目标院校…"
+          aria-label="搜索关键词"
+          autoFocus
+        />
+        <button type="submit">检索</button>
+      </form>
+
+      <div className="kb-tabs" role="tablist" aria-label="搜索范围">
+        {[
+          { value: 'all', label: '全部' },
+          { value: 'resources', label: '课程资料' },
+          { value: 'experiences', label: '保研经验' },
+        ].map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={type === tab.value}
+            className={'kb-tab' + (type === tab.value ? ' on' : '')}
+            onClick={() => {
+              setType(tab.value as SearchType);
+              run(q, tab.value as SearchType);
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {error ? <ErrorNote message={error} onRetry={() => run(q, type)} /> : null}
+      {loading ? <Loading label="正在检索…" /> : null}
+
+      {!loading && searched && results.length === 0 ? (
+        <EmptyState
+          title="没有匹配结果"
+          description="后端没有找到包含该关键词的记录。可以换一个更短的关键词，或先上传/分享资料。"
+          actionHref="/upload"
+          actionLabel="上传资料"
+        />
+      ) : null}
+
+      {!loading && results.length > 0 ? (
+        <>
+          <div className="kb-list-meta mono">
+            <span>QUERY / {q}</span>
+            <span>{results.length} 条结果</span>
+          </div>
+          <div className="kb-rows kb-rows-bordered">
+            {results.map((result) => {
+              const href = result.type === 'resource' ? '/resources/' + result.id : '/baoyan?tab=experiences';
+              return (
+                <Link key={result.type + result.id} href={href} className="kb-row kb-row-wide">
+                  <span className="mono kb-index">{result.type === 'resource' ? 'RES' : 'EXP'}</span>
+                  <div>
+                    <strong>{result.title}</strong>
+                    <p className="kb-meta">
+                      {result.type === 'resource'
+                        ? result.course_name || '课程未标注'
+                        : (result.target_university || '目标院校未标注') + ' · ' + (result.year || '年份未标注')}
+                    </p>
+                    {result.description ? <p className="kb-result-desc">{result.description}</p> : null}
+                  </div>
+                  <span className="kb-pill">{result.type === 'resource' ? result.resource_type || '资料' : '保研经验'}</span>
+                  <span className="kb-meta">{new Date(result.created_at).toLocaleDateString('zh-CN')}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

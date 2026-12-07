@@ -6,6 +6,10 @@
 
 維護者：[dreamnight16](https://github.com/dreamnight16)。上游歸屬、授權狀態以及本 fork 實際改動的檔案清單見 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
 
+![njupt-kb 首頁，本機實際執行](docs/screenshots/desktop-home.png)
+
+*本機建置的首頁：檔案總數來自 API，沒有佔位計數器。*
+
 ## 為什麼 fork
 
 上游是 v1.0 快照。前後端登入契約不一致：前端傳送 multipart 的 `username`，後端接收 JSON `email` 並回傳 `token`，而前端讀取 `access_token`。AI 頁面使用硬編碼預設直接回答，從未呼叫 API。這兩條路徑都沒有自動化測試。本 fork 修正契約，以有邊界的本地檢索取代虛假的 AI 回答，並補上 API 與權限邊界測試。
@@ -22,11 +26,38 @@
 - `SECRET_KEY` 缺失或仍為已知開發佔位符時後端拒絕啟動；CORS 預設只允許明確的 localhost 來源，並拒絕通配來源。
 - 40 個 pytest 測試涵蓋登入契約、JWT 拒絕路徑、憑證雜湊/升級、登入限流、資源歸屬/管理員權限、下載積分與 AI 檢索/儲存。
 
+## 介面
+
+前端依 DNDL 2.0 組織。`frontend/public/dndl/` 下的 CSS、JS、token 與字型原樣載入，未改動 token 值；`[data-product="njupt-kb"]` 選擇產品脈絡，`frontend/src/kb.css` 定義本產品的頁面構圖。領域物件到介面位置的對應與 token 角色見 [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md)。
+
+以下截圖都來自本機實際執行的建置，使用合成種子資料，尺寸為 1440x900 與 390x844。
+
+![帶類型篩選的資料列表](docs/screenshots/desktop-resources.png)
+
+*資料目錄：類型篩選、搜尋、排序與分頁都由 API 提供資料。*
+
+![帶中繼資料與留言的資料詳情](docs/screenshots/desktop-resource-detail.png)
+
+*資料詳情：中繼資料面板、下載/收藏/留言操作，以及上傳者自己的刪除入口。*
+
+![搜尋無結果](docs/screenshots/desktop-empty-search.png)
+
+*空結果：頁面明確說明沒有符合記錄，並引導上傳，不編造結果。*
+
+![登入失敗與本地化錯誤](docs/screenshots/desktop-login-failure.png)
+
+*登入失敗：後端的憑證錯誤留在表單內，並以中文顯示。*
+
+![行動版首頁](docs/screenshots/mobile-home.png)
+
+*390x844 的行動版首頁：側欄變為底部導覽。*
+
 ## 目錄
 
 - `backend/` FastAPI 應用、SQLAlchemy 模型、pytest 測試。
 - `frontend/` Next.js 16 應用（React 19、Zustand、axios）。
 - `docs/UPSTREAM.md` 上游歸屬與改動邊界。
+- `docs/DNDL-OBJECTS.md` 領域物件到介面的對應與 DNDL token 角色。
 
 ## 後端
 
@@ -56,6 +87,12 @@ npm run dev
 ```
 
 介面位於 `http://localhost:3000`，並將 `/api/*` 重寫到 `NEXT_PUBLIC_API_URL`（預設 `http://localhost:8000`）。
+
+正式建置包含 TypeScript 檢查；發布前必須通過。已在 Next.js 16.2.12 上驗證 15/15 靜態頁面，退出碼 0。
+
+```powershell
+npm run build
+```
 
 ## 測試
 

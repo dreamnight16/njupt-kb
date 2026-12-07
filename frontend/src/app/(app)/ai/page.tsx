@@ -1,221 +1,180 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import {
-  Bot,
-  Send,
-  FileText,
-  Route,
-  Search,
-  Save,
-  User,
-  Loader2,
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, Bot, Database, Send, UserRound } from 'lucide-react';
 import api from '@/lib/api';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { useAuthStore } from '@/stores/authStore';
-import toast from 'react-hot-toast';
+import type { AIChatSource, ChatMessage } from '@/types';
+import { ErrorNote } from '@/components/kb/parts';
 
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-const MODES = [
-  { key: 'resources', label: '资料检索', icon: FileText },
-  { key: 'experiences', label: '经验检索', icon: Route },
-  { key: 'all', label: '全部检索', icon: Search },
+const suggestions = [
+  '高等数学期末试卷',
+  '东南大学 计算机 保研',
+  '数据结构 复习资料',
+  '转专业 面试',
 ];
 
-const QUICK_QUERIES = ['保研经验', '竞赛资料', '考研'];
+interface Message extends ChatMessage {
+  sources?: AIChatSource[];
+}
 
-const INITIAL_MESSAGE =
-  '这是本地关键词检索，不调用大模型，也不会生成答案。检索范围是库内已上传资源的标题、描述，以及保研经验的目标院校、目标专业和建议；没有匹配记录时会明确提示。';
+const intro: Message = {
+  role: 'assistant',
+  content:
+    '这是库内关键词检索，不是生成式大模型。\n\n' +
+    '输入课程名、资料主题、目标院校或专业，我会返回数据库中匹配的资料与保研经验，并列出条目链接。' +
+    '没有匹配记录时会直接说明没有找到，不会编造答案。',
+  model: 'local-keyword-retrieval',
+};
 
 export default function AIPage() {
-  const { isAuthenticated } = useAuthStore();
-  const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: INITIAL_MESSAGE },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([intro]);
   const [input, setInput] = useState('');
-  const [mode, setMode] = useState('all');
-  const [loading, setLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages, pending]);
 
-  const handleSend = async () => {
-    const text = input.trim();
-    if (!text || loading) return;
-
-    setMessages((prev) => [...prev, { role: 'user', content: text }]);
+  async function send(text: string) {
+    const content = text.trim();
+    if (!content || pending) return;
+    setError('');
     setInput('');
-    setLoading(true);
+    setMessages((prev) => [...prev, { role: 'user', content }]);
+    setPending(true);
     try {
-      const res = await api.post('/ai/chat', { message: text, session_type: mode });
-      setMessages((prev) => [...prev, { role: 'assistant', content: res.data.response }]);
+      const response = await api.post('/ai/chat', { message: content, session_type: 'all' });
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: response.data.response,
+          model: response.data.model_used,
+          sources: response.data.sources ?? [],
+        },
+      ]);
     } catch {
-      toast.error('检索失败，请稍后重试');
+      setError('问答接口不可用。请确认后端已启动并且登录状态有效。');
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', content: '请求失败：没有取得后端响应。', model: 'error' },
+      ]);
     } finally {
-      setLoading(false);
+      setPending(false);
     }
-  };
-
-  const handleQuickQuery = (query: string) => {
-    setInput(query);
-  };
-
-  const handleSavePlan = async () => {
-    if (!isAuthenticated) {
-      toast.error('请先登录');
-      return;
-    }
-    const lastUser = [...messages].reverse().find((msg) => msg.role === 'user');
-    const lastAssistant = [...messages].reverse().find((msg) => msg.role === 'assistant');
-    if (!lastUser || !lastAssistant) {
-      toast.error('请先进行一次检索');
-      return;
-    }
-
-    try {
-      await api.post('/ai/plans', {
-        plan_type: mode,
-        input_params: { query: lastUser.content },
-        plan_content: { text: lastAssistant.content },
-      });
-      toast.success('检索记录已保存');
-    } catch {
-      toast.error('保存失败，请稍后重试');
-    }
-  };
-
-  const renderMessageContent = (content: string) => {
-    const lines = content.split('\n');
-    return lines.map((line, i) => {
-      if (line.startsWith('## ')) {
-        return <h3 key={i} className="text-base font-semibold text-gray-900 mt-3 mb-2">{line.slice(3)}</h3>;
-      }
-      if (line.startsWith('### ')) {
-        return <h4 key={i} className="text-sm font-semibold text-gray-800 mt-2 mb-1">{line.slice(4)}</h4>;
-      }
-      if (line.startsWith('- ')) {
-        return <li key={i} className="text-sm text-gray-600 ml-4 list-disc">{line.slice(2)}</li>;
-      }
-      if (line.startsWith('**') && line.endsWith('**')) {
-        return <p key={i} className="text-sm font-bold text-gray-800 mt-2">{line.slice(2, -2)}</p>;
-      }
-      if (line.trim() === '') return <br key={i} />;
-      return <p key={i} className="text-sm text-gray-600">{line}</p>;
-    });
-  };
-
-  const activeMode = MODES.find((m) => m.key === mode);
+  }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4 h-[calc(100vh-12rem)] flex flex-col">
-      {/* Mode Selector */}
-      <div className="flex gap-1 bg-gray-100 rounded-xl p-1 w-fit">
-        {MODES.map((m) => (
-          <button
-            key={m.key}
-            onClick={() => setMode(m.key)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-              mode === m.key
-                ? 'bg-white text-indigo-600 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            <m.icon className="w-3.5 h-3.5" />
-            {m.label}
-          </button>
-        ))}
-      </div>
+    <div className="kb-page">
+      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
+      <header className="kb-pagehead">
+        <div>
+          <p className="kb-kicker">LOCAL RETRIEVAL / 知识问答</p>
+          <h1>在库里找答案</h1>
+          <p className="kb-lede">
+            后端只做关键词匹配，返回已有资料与经验条目；不调用付费模型，不生成未经来源支持的结论。
+          </p>
+        </div>
+        <aside className="kb-pagehead-aside">
+          <span className="mono">MODEL / NONE · RETRIEVAL / LOCAL</span>
+        </aside>
+      </header>
 
-      {/* Chat area */}
-      <Card className="flex-1 flex flex-col overflow-hidden" padding="none">
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {messages.map((msg, i) => (
-            <div
-              key={i}
-              className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}
-            >
-              {msg.role === 'assistant' && (
-                <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                  <Bot className="w-4 h-4 text-indigo-600" />
+      {error ? <ErrorNote message={error} /> : null}
+
+      <div className="kb-chat">
+        <section className="kb-chat-main">
+          <div className="kb-chat-log" role="log" aria-live="polite">
+            {messages.map((message, index) => (
+              <div key={index} className={'kb-msg ' + (message.role === 'user' ? 'user' : 'bot')}>
+                <span className="kb-msg-icon" aria-hidden="true">
+                  {message.role === 'user' ? <UserRound /> : <Bot />}
+                </span>
+                <div>
+                  <div className="kb-msg-meta mono">
+                    {message.role === 'user' ? 'YOU' : 'KB RETRIEVAL'}
+                    {message.model ? ' · ' + message.model : ''}
+                  </div>
+                  <p style={{ whiteSpace: 'pre-wrap' }}>{message.content}</p>
+                  {message.sources && message.sources.length > 0 ? (
+                    <ul className="kb-sources">
+                      {message.sources.map((source) => (
+                        <li key={source.kind + source.id}>
+                          <Link href={source.kind === 'resource' ? '/resources/' + source.id : '/baoyan?tab=experiences'}>
+                            <span className="mono">{source.kind === 'resource' ? 'RES' : 'EXP'}</span>
+                            {source.title}
+                            {source.subtitle ? <em>{source.subtitle}</em> : null}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
-              )}
-              <div
-                className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-                  msg.role === 'user'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 text-gray-900'
-                }`}
-              >
-                {msg.role === 'user' ? (
-                  <p className="text-sm">{msg.content}</p>
-                ) : (
-                  <div>{renderMessageContent(msg.content)}</div>
-                )}
               </div>
-              {msg.role === 'user' && (
-                <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center flex-shrink-0">
-                  <User className="w-4 h-4 text-white" />
+            ))}
+            {pending ? (
+              <div className="kb-msg bot">
+                <span className="kb-msg-icon" aria-hidden="true"><Bot /></span>
+                <div>
+                  <div className="kb-msg-meta mono">KB RETRIEVAL</div>
+                  <p className="kb-typing">正在匹配库内条目…</p>
                 </div>
-              )}
-            </div>
-          ))}
-          {loading && (
-            <div className="flex items-center gap-2 text-xs text-gray-400">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" /> 正在检索库内记录
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Quick queries */}
-        <div className="px-4 pb-3 flex items-center gap-2">
-          <span className="text-xs text-gray-400">快捷提问：</span>
-          {QUICK_QUERIES.map((q) => (
-            <button
-              key={q}
-              onClick={() => handleQuickQuery(q)}
-              className="px-2.5 py-1 text-xs bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition-colors"
-            >
-              {q}
-            </button>
-          ))}
-        </div>
-
-        {/* Input area */}
-        <div className="border-t border-gray-200 p-4">
-          <div className="flex items-center gap-3">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              placeholder={`在${activeMode?.label || '库内'}中检索关键词`}
-              className="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-            />
-            <Button onClick={handleSend} disabled={!input.trim() || loading}>
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            </Button>
+              </div>
+            ) : null}
+            <div ref={endRef} />
           </div>
-        </div>
-      </Card>
 
-      {/* Save plan button */}
-      {messages.some((msg) => msg.role === 'user') && (
-        <div className="flex justify-center">
-          <Button variant="secondary" size="sm" onClick={handleSavePlan} disabled={loading}>
-            <Save className="w-4 h-4 mr-1.5" /> 保存检索记录
-          </Button>
-        </div>
-      )}
+          <form
+            className="kb-chat-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              send(input);
+            }}
+          >
+            <input
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="输入关键词，例如：高等数学 期末 试卷"
+              aria-label="输入检索问题"
+            />
+            <button type="submit" className="d-btn" disabled={pending || !input.trim()}>
+              <Send aria-hidden="true" /> 检索
+            </button>
+          </form>
+        </section>
+
+        <aside className="kb-aside">
+          <div className="kb-panel">
+            <span className="mono">SEARCH SCOPE</span>
+            <ul className="kb-scope">
+              <li><Database aria-hidden="true" /> 资料标题与描述</li>
+              <li><Database aria-hidden="true" /> 保研目标院校 / 专业 / 建议</li>
+              <li><Database aria-hidden="true" /> 最多返回 5 条来源</li>
+            </ul>
+            <p className="kb-meta">检索范围由后端 ai.py 固定，不读取未公开字段。</p>
+          </div>
+          <div className="kb-panel">
+            <span className="mono">TRY</span>
+            <div className="kb-suggestions">
+              {suggestions.map((item) => (
+                <button key={item} type="button" className="kb-chip" onClick={() => send(item)}>
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="kb-panel">
+            <span className="mono">BOUNDARY</span>
+            <p className="kb-meta">
+              这不是 ChatGPT 类生成式问答，也不保证答案完整。检索命中依赖数据库是否已有对应资料；
+              需要新增内容时请上传资料或分享经验。
+            </p>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

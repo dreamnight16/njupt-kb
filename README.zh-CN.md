@@ -6,6 +6,10 @@
 
 维护者：[dreamnight16](https://github.com/dreamnight16)。上游归属、许可证状态以及本 fork 实际改动的文件清单见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
 
+![njupt-kb 首页，本地实际运行](docs/screenshots/desktop-home.png)
+
+*本地构建的首页：档案总数来自 API，没有占位计数器。*
+
 ## 为什么 fork
 
 上游是 v1.0 快照。前后端登录契约不一致：前端发送 multipart 的 `username`，后端接收 JSON `email` 并返回 `token`，而前端读取 `access_token`。AI 页面使用硬编码预设直接作答，从未调用 API。两条路径都没有自动化测试。本 fork 修复契约，用有边界的本地检索替换虚假的 AI 回答，并补充 API 与权限边界测试。
@@ -22,11 +26,38 @@
 - `SECRET_KEY` 缺失或仍为已知开发占位符时后端拒绝启动；CORS 默认只允许明确的 localhost 来源，且拒绝通配来源。
 - 40 个 pytest 测试覆盖登录契约、JWT 拒绝路径、凭据哈希/升级、登录限流、资源归属/管理员权限、下载积分和 AI 检索/保存。
 
+## 界面
+
+前端按 DNDL 2.0 组织。`frontend/public/dndl/` 下的 CSS、JS、token 和字体原样加载，未改动 token 值；`[data-product="njupt-kb"]` 选择产品上下文，`frontend/src/kb.css` 定义本产品的页面构图。领域对象到界面位置的映射与 token 角色见 [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md)。
+
+以下截图都来自本地实际运行的构建，使用合成种子数据，尺寸为 1440x900 和 390x844。
+
+![带类型筛选的资料列表](docs/screenshots/desktop-resources.png)
+
+*资料目录：类型筛选、搜索、排序和分页都由 API 提供数据。*
+
+![带元数据与评论的资料详情](docs/screenshots/desktop-resource-detail.png)
+
+*资料详情：元数据面板、下载/收藏/评论操作，以及上传者自己的删除入口。*
+
+![搜索无结果](docs/screenshots/desktop-empty-search.png)
+
+*空结果：页面明确说明没有匹配记录，并引导上传，不编造结果。*
+
+![登录失败与本地化错误](docs/screenshots/desktop-login-failure.png)
+
+*登录失败：后端的凭据错误留在表单内，并以中文显示。*
+
+![移动端首页](docs/screenshots/mobile-home.png)
+
+*390x844 的移动端首页：侧栏变为底部导航。*
+
 ## 目录
 
 - `backend/` FastAPI 应用、SQLAlchemy 模型、pytest 测试。
 - `frontend/` Next.js 16 应用（React 19、Zustand、axios）。
 - `docs/UPSTREAM.md` 上游归属与改动边界。
+- `docs/DNDL-OBJECTS.md` 领域对象到界面的映射与 DNDL token 角色。
 
 ## 后端
 
@@ -56,6 +87,12 @@ npm run dev
 ```
 
 界面位于 `http://localhost:3000`，并将 `/api/*` 重写到 `NEXT_PUBLIC_API_URL`（默认 `http://localhost:8000`）。
+
+生产构建包含 TypeScript 检查；发布前必须通过。已在 Next.js 16.2.12 上验证 15/15 静态页面，退出码 0。
+
+```powershell
+npm run build
+```
 
 ## 测试
 

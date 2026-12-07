@@ -3,128 +3,112 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { BookOpen } from 'lucide-react';
+import { ArrowUpRight, UserPlus } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import toast from 'react-hot-toast';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { register } = useAuthStore();
-  const [displayName, setDisplayName] = useState('');
-  const [email, setEmail] = useState('');
-  const [studentId, setStudentId] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const register = useAuthStore((state) => state.register);
+  const [form, setForm] = useState({ display_name: '', email: '', student_id: '', password: '', confirm: '' });
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
-  const validate = () => {
-    const errs: Record<string, string> = {};
-    if (!displayName) errs.displayName = '请输入昵称';
-    if (!email) errs.email = '请输入邮箱';
-    else if (!email.endsWith('@njupt.edu.cn'))
-      errs.email = '请使用南京邮电大学邮箱 (@njupt.edu.cn)';
-    if (!studentId) errs.studentId = '请输入学号';
-    if (!password) errs.password = '请输入密码';
-    else if (password.length < 6) errs.password = '密码至少6位';
-    if (password !== confirmPassword) errs.confirmPassword = '两次密码不一致';
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
+  function update(key: keyof typeof form) {
+    return (event: React.ChangeEvent<HTMLInputElement>) =>
+      setForm((prev) => ({ ...prev, [key]: event.target.value }));
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-    setIsLoading(true);
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    if (!form.display_name || !form.email || !form.student_id || !form.password) {
+      setError('昵称、邮箱、学号和密码都要填。');
+      return;
+    }
+    if (!form.email.endsWith('@njupt.edu.cn')) {
+      setError('注册需要 @njupt.edu.cn 邮箱。系统不会向该邮箱发送验证码或索取统一身份认证密码。');
+      return;
+    }
+    if (form.password.length < 6) {
+      setError('密码至少 6 位。');
+      return;
+    }
+    if (form.password !== form.confirm) {
+      setError('两次输入的密码不一致。');
+      return;
+    }
+    setPending(true);
     try {
       await register({
-        display_name: displayName,
-        email,
-        student_id: studentId,
-        password,
+        display_name: form.display_name.trim(),
+        email: form.email.trim(),
+        student_id: form.student_id.trim(),
+        password: form.password,
       });
-      toast.success('注册成功！请登录');
-      router.push('/login');
+      router.replace('/');
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || '注册失败，请重试';
-      toast.error(msg);
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setError(detail || '注册失败：邮箱可能已注册，或后端服务未启动。');
     } finally {
-      setIsLoading(false);
+      setPending(false);
     }
-  };
+  }
 
   return (
-    <div className="w-full max-w-md">
-      <div className="bg-white rounded-2xl shadow-xl p-8">
-        {/* Branding */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 mb-4">
-            <BookOpen className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900">注册账号</h1>
-          <p className="text-sm text-gray-500 mt-1">加入南邮知识库</p>
+    <div className="kb-split">
+      <section className="kb-auth-side">
+        <div className="kb-top-name">
+          <strong style={{ fontFamily: 'var(--type-mono)', fontSize: 11, letterSpacing: '.14em' }}>
+            NJUPT / KNOWLEDGE ARCHIVE
+          </strong>
         </div>
+        <div>
+          <p className="kb-kicker" style={{ color: 'var(--sys-bg)' }}>加入 · 上传 · 校对</p>
+          <h1>建<br />档</h1>
+          <p>
+            注册后可以上传资料、收藏条目、贡献保研经验。昵称和学号只在站内展示，
+            不会用于统一身份认证。
+          </p>
+        </div>
+        <p className="mono" style={{ opacity: 0.55 }}>NO SSO / NO CAMPUS PASSWORD</p>
+      </section>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="昵称"
-            placeholder="你的昵称"
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            error={errors.displayName}
-          />
-          <Input
-            label="南邮邮箱"
-            type="email"
-            placeholder="your@njupt.edu.cn"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={errors.email}
-          />
-          <Input
-            label="学号"
-            placeholder="BXXXXXXXX"
-            value={studentId}
-            onChange={(e) => setStudentId(e.target.value)}
-            error={errors.studentId}
-          />
-          <Input
-            label="密码"
-            type="password"
-            placeholder="至少6位密码"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={errors.password}
-          />
-          <Input
-            label="确认密码"
-            type="password"
-            placeholder="再次输入密码"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            error={errors.confirmPassword}
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            className="w-full"
-            isLoading={isLoading}
-          >
-            注册
-          </Button>
+      <section className="kb-auth-form">
+        <form onSubmit={onSubmit} noValidate>
+          <span className="mono">NEW MEMBER</span>
+          <h2>注册账号</h2>
+          {error ? <div className="kb-error" role="alert">{error}</div> : null}
+          <div className="kb-field">
+            <label htmlFor="reg-name">昵称</label>
+            <input id="reg-name" className="kb-input" value={form.display_name} onChange={update('display_name')} autoComplete="nickname" />
+          </div>
+          <div className="kb-field">
+            <label htmlFor="reg-email">南邮邮箱</label>
+            <input id="reg-email" className="kb-input" type="email" value={form.email} onChange={update('email')} placeholder="name@njupt.edu.cn" autoComplete="email" />
+          </div>
+          <div className="kb-field">
+            <label htmlFor="reg-sid">学号</label>
+            <input id="reg-sid" className="kb-input" value={form.student_id} onChange={update('student_id')} placeholder="BXXXXXXXX" autoComplete="off" />
+          </div>
+          <div className="kb-field">
+            <label htmlFor="reg-password">密码</label>
+            <input id="reg-password" className="kb-input" type="password" value={form.password} onChange={update('password')} autoComplete="new-password" />
+          </div>
+          <div className="kb-field">
+            <label htmlFor="reg-confirm">确认密码</label>
+            <input id="reg-confirm" className="kb-input" type="password" value={form.confirm} onChange={update('confirm')} autoComplete="new-password" />
+          </div>
+          <button type="submit" className="d-btn" disabled={pending}>
+            <UserPlus aria-hidden="true" />
+            {pending ? '正在创建…' : '创建账号'}
+          </button>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--sys-muted)' }}>
+            已有账号？<Link href="/login" style={{ color: 'var(--sys-primary)', fontWeight: 800 }}>去登录</Link>
+            <span style={{ margin: '0 8px' }}>·</span>
+            <Link href="/" style={{ fontWeight: 700 }}>返回公开首页 <ArrowUpRight style={{ display: 'inline', width: 12, height: 12 }} /></Link>
+          </p>
         </form>
-
-        <p className="text-center text-sm text-gray-500 mt-6">
-          已有账号？{' '}
-          <Link href="/login" className="text-indigo-600 hover:text-indigo-700 font-medium">
-            去登录
-          </Link>
-        </p>
-      </div>
+      </section>
     </div>
   );
 }

@@ -6,6 +6,10 @@
 
 メンテナンス: [dreamnight16](https://github.com/dreamnight16)。上流の帰属、ライセンス状況、この fork で変更したファイルの一覧は [docs/UPSTREAM.md](docs/UPSTREAM.md) にあります。
 
+![njupt-kb のホームページ（ローカル実行）](docs/screenshots/desktop-home.png)
+
+*ローカルビルドのホームページ。件数は API から取得しており、ダミーのカウンターはありません。*
+
 ## fork の理由
 
 上流は v1.0 のスナップショットです。フロントエンドとバックエンドのログイン契約が一致していませんでした。フロントエンドは multipart の `username` を送信し、バックエンドは JSON の `email` を受け取って `token` を返しますが、フロントエンドは `access_token` を読み取っていました。AI ページはハードコードされたプリセットで回答し、API を呼んでいませんでした。どちらの経路にも自動テストはありませんでした。この fork は契約を修正し、偽の AI 回答を範囲を限定したローカル検索に置き換え、API と権限境界のテストを追加します。
@@ -22,11 +26,38 @@
 - `SECRET_KEY` が未設定または既知の開発用プレースホルダーの場合、バックエンドは起動を拒否します。CORS の既定値は明示的な localhost オリジンのみで、ワイルドカードは拒否されます。
 - 40 個の pytest テストがログイン契約、JWT の拒否経路、パスワードハッシュ/更新、ログイン試行制限、資料の所有権/管理者権限、ダウンロードのポイント計算、AI 検索/保存を対象にします。
 
+## インターフェース
+
+フロントエンドは DNDL 2.0 に従います。`frontend/public/dndl/` の CSS、JS、token、フォントは変更せずに読み込み、`[data-product="njupt-kb"]` で製品コンテキストを選択し、`frontend/src/kb.css` でこの製品の画面構成を定義します。ドメインオブジェクトと画面位置の対応、token の役割は [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md) にあります。
+
+以下のスクリーンショットはすべて、合成シードデータを使ってローカルで実行したビルドから取得したものです（1440x900 と 390x844）。
+
+![種類フィルター付きの資料一覧](docs/screenshots/desktop-resources.png)
+
+*資料一覧: 種類フィルター、検索、並び替え、ページ送りは API のデータで動作します。*
+
+![メタデータとコメント付きの資料詳細](docs/screenshots/desktop-resource-detail.png)
+
+*資料詳細: メタデータパネル、ダウンロード/お気に入り/コメント、アップロード者自身の削除操作。*
+
+![検索結果なし](docs/screenshots/desktop-empty-search.png)
+
+*空の結果: 一致する記録がないことを明示し、アップロードへ案内します。結果を捏造しません。*
+
+![ログイン失敗とローカライズされたエラー](docs/screenshots/desktop-login-failure.png)
+
+*ログイン失敗: バックエンドの認証エラーをフォーム内に残し、中国語で表示します。*
+
+![モバイルのホームページ](docs/screenshots/mobile-home.png)
+
+*390x844 のモバイルホーム: サイドレールが下部ナビゲーションになります。*
+
 ## 構成
 
 - `backend/` FastAPI アプリ、SQLAlchemy モデル、pytest スイート。
 - `frontend/` Next.js 16 アプリ（React 19、Zustand、axios）。
 - `docs/UPSTREAM.md` 上流の帰属と変更境界。
+- `docs/DNDL-OBJECTS.md` ドメインオブジェクトと画面の対応、DNDL token の役割。
 
 ## バックエンド
 
@@ -56,6 +87,12 @@ npm run dev
 ```
 
 UI は `http://localhost:3000` で動作し、`/api/*` を `NEXT_PUBLIC_API_URL`（既定は `http://localhost:8000`）へ書き換えます。
+
+本番ビルドには TypeScript の型検査が含まれ、リリース前に成功する必要があります。Next.js 16.2.12 で 15/15 静的ページ、終了コード 0 を確認済みです。
+
+```powershell
+npm run build
+```
 
 ## テスト
 

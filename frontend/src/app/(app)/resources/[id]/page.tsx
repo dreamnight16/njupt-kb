@@ -1,255 +1,262 @@
-'use client';
+﻿'use client';
 
-import { useState } from 'react';
-import { useParams } from 'next/navigation';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
 import {
+  ArrowLeft,
+  Bookmark,
   Download,
-  Heart,
-  Eye,
-  Star,
-  Calendar,
-  FileText,
-  User,
-  ChevronRight,
+  ExternalLink,
   MessageSquare,
+  Star,
+  Trash2,
 } from 'lucide-react';
 import api from '@/lib/api';
-import { formatDate, formatFileSize, formatCount, getResourceTypeInfo } from '@/lib/utils';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { StarRating } from '@/components/ui/StarRating';
-import { ResourceTypeIcon } from '@/components/ui/ResourceTypeIcon';
-import toast from 'react-hot-toast';
+import type { Resource } from '@/types';
+import { formatDate, formatFileSize, typeLabel } from '@/lib/format';
+import { useAuthStore } from '@/stores/authStore';
+import { EmptyState, ErrorNote, Loading } from '@/components/kb/parts';
+
+interface CommentItem {
+  id: string;
+  content: string | null;
+  rating: number | null;
+  created_at: string;
+  user_display_name: string | null;
+}
 
 export default function ResourceDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const queryClient = useQueryClient();
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
+  const router = useRouter();
+  const user = useAuthStore((state) => state.user);
+  const [resource, setResource] = useState<Resource | null>(null);
+  const [comments, setComments] = useState<CommentItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [action, setAction] = useState('');
+  const [favorited, setFavorited] = useState(false);
   const [commentText, setCommentText] = useState('');
-  const [commentRating, setCommentRating] = useState(5);
+  const [rating, setRating] = useState(5);
+  const [commentError, setCommentError] = useState('');
 
-  const { data: resource, isLoading } = useQuery({
-    queryKey: ['resource', id],
-    queryFn: () => api.get(`/resources/${id}`).then((r) => r.data),
-  });
+  const load = useCallback(async () => {
+    if (!id) return;
+    setLoading(true);
+    setError('');
+    try {
+      const [resourceRes, commentRes] = await Promise.all([
+        api.get('/resources/' + id),
+        api.get('/resources/' + id + '/comments'),
+      ]);
+      setResource(resourceRes.data);
+      setComments(Array.isArray(commentRes.data) ? commentRes.data : []);
+    } catch {
+      setError('资料不存在，或后端没有启动。');
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
 
-  const { data: commentsData } = useQuery({
-    queryKey: ['comments', id],
-    queryFn: () => api.get(`/resources/${id}/comments`).then((r) => r.data),
-  });
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const likeMutation = useMutation({
-    mutationFn: () => api.post(`/resources/${id}/like`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['resource', id] });
-      toast.success('已点赞');
-    },
-  });
+  async function onFavorite() {
+    if (!id) return;
+    setAction('favorite');
+    try {
+      const response = await api.post('/resources/' + id + '/favorite', {});
+      setFavorited(Boolean(response.data?.favorited));
+      window.DNDL?.toast?.(response.data?.message || '收藏状态已更新');
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      window.DNDL?.toast?.(detail || '收藏失败');
+    } finally {
+      setAction('');
+    }
+  }
 
-  const favoriteMutation = useMutation({
-    mutationFn: () => api.post(`/resources/${id}/favorite`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['resource', id] });
-      toast.success('已收藏');
-    },
-  });
+  async function onDownload() {
+    if (!id) return;
+    setAction('download');
+    try {
+      const response = await api.post('/resources/' + id + '/download');
+      window.DNDL?.toast?.(response.data?.message || '已记录下载');
+      setResource((prev) => (prev ? { ...prev, download_count: prev.download_count + 1 } : prev));
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      window.DNDL?.toast?.(detail || '下载失败：积分不足或未登录');
+    } finally {
+      setAction('');
+    }
+  }
 
-  const commentMutation = useMutation({
-    mutationFn: (data: { content: string; rating: number }) =>
-      api.post(`/resources/${id}/comments`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['comments', id] });
+  async function onSubmitComment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!id) return;
+    if (!commentText.trim()) {
+      setCommentError('评论内容不能为空。');
+      return;
+    }
+    setCommentError('');
+    try {
+      await api.post('/resources/' + id + '/comments', { content: commentText.trim(), rating });
       setCommentText('');
-      toast.success('评论发表成功');
-    },
-    onError: () => toast.error('评论发表失败'),
-  });
+      window.DNDL?.toast?.('评论已发表');
+      await load();
+    } catch {
+      setCommentError('评论发表失败。');
+    }
+  }
 
-  const r = resource as Record<string, unknown> | null;
-  const comments = Array.isArray(commentsData?.items) ? commentsData.items : Array.isArray(commentsData) ? commentsData : [];
-  const typeInfo = getResourceTypeInfo((r?.resource_type as string) || 'other');
+  async function onDelete() {
+    if (!id || !window.confirm('确认删除这份资料？此操作不可撤销。')) return;
+    try {
+      await api.delete('/resources/' + id);
+      router.replace('/resources');
+    } catch {
+      window.DNDL?.toast?.('删除失败：只有上传者或管理员可以删除');
+    }
+  }
 
-  if (isLoading) {
+  if (loading) return <div className="kb-page"><Loading label="正在读取资料…" /></div>;
+  if (error || !resource) {
     return (
-      <div className="max-w-5xl mx-auto space-y-6">
-        <Skeleton className="h-6 w-48" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-4">
-            <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-32 w-full" />
-          </div>
-          <Skeleton className="h-64 w-full" />
-        </div>
+      <div className="kb-page">
+        <ErrorNote message={error || '资料不存在'} onRetry={load} />
+        <EmptyState title="无法打开资料" description="条目可能已删除，或接口不可用。" actionHref="/resources" actionLabel="返回资料库" />
       </div>
     );
   }
 
-  if (!r) {
-    return <EmptyState title="资料不存在" description="该资料可能已被删除" />;
-  }
+  const canDelete = user?.role === 'admin' || user?.id === resource.uploader_id;
+  const fileHref = resource.file_path
+    ? resource.file_path.startsWith('/') || resource.file_path.startsWith('http')
+      ? resource.file_path
+      : '/' + resource.file_path.replace(/^\.?\//, '')
+    : '';
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-1 text-sm text-gray-500">
-        <span>资源中心</span>
-        <ChevronRight className="w-3 h-3" />
-        <span className="text-gray-900 font-medium line-clamp-1">{r.title as string}</span>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Title & Description */}
-          <Card>
-            <div className="flex items-start gap-4">
-              <ResourceTypeIcon type={(r.resource_type as string) || 'other'} size="lg" />
-              <div className="flex-1">
-                <h1 className="text-xl font-bold text-gray-900">{r.title as string}</h1>
-                <div className="flex flex-wrap items-center gap-2 mt-2">
-                  <Badge color={typeInfo.color.includes('blue') ? 'blue' : 'gray'}>{typeInfo.label}</Badge>
-                  {(r.course_name as string) && <Badge color="purple">{r.course_name as string}</Badge>}
-                </div>
-                <p className="text-sm text-gray-600 mt-4 leading-relaxed">
-                  {r.description as string || '暂无描述'}
-                </p>
-              </div>
+    <div className="kb-page">
+      <Link href="/resources" className="kb-back mono"><ArrowLeft aria-hidden="true" /> RESOURCE INDEX</Link>
+      <div className="kb-detail">
+        <article className="kb-detail-main">
+          <div className="kb-article">
+            <div className="kb-card-top">
+              <span className="kb-pill">{typeLabel(resource.resource_type)}</span>
+              <span className="mono">{resource.is_verified ? 'VERIFIED' : 'UNVERIFIED'}</span>
             </div>
-
-            <div className="flex flex-wrap items-center gap-3 mt-6 pt-4 border-t border-gray-100">
-              <Button onClick={() => window.open(`/api/resources/${id}/download`, '_blank')}>
-                <Download className="w-4 h-4 mr-1.5" /> 下载 ({formatFileSize((r.file_size as number) || 0)})
-              </Button>
-              <Button variant="secondary" onClick={() => likeMutation.mutate()}>
-                <Heart className="w-4 h-4 mr-1.5" /> {formatCount((r.like_count as number) || 0)}
-              </Button>
-              <Button variant="secondary" onClick={() => favoriteMutation.mutate()}>
-                <Star className="w-4 h-4 mr-1.5" /> 收藏
-              </Button>
+            <h1>{resource.title}</h1>
+            <p className="kb-meta">
+              {resource.course_name || '课程未标注'} · {resource.college_name || '学院未标注'} · 上传于 {formatDate(resource.created_at)}
+            </p>
+            <div className="kb-prose">
+              <p>{resource.description || '上传者没有填写描述。'}</p>
             </div>
-          </Card>
-
-          {/* Comments */}
-          <Card>
-            <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <MessageSquare className="w-5 h-5" /> 评论 ({comments.length})
-            </h2>
-
-            {/* Comment form */}
-            <div className="mb-6 p-4 bg-gray-50 rounded-xl">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-sm text-gray-600">评分：</span>
-                <div className="flex gap-0.5">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      onClick={() => setCommentRating(star)}
-                      className="focus:outline-none"
-                    >
-                      <Star
-                        className={`w-5 h-5 ${
-                          star <= commentRating
-                            ? 'text-amber-400 fill-amber-400'
-                            : 'text-gray-300'
-                        }`}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <textarea
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder="写下你的评论..."
-                className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-none"
-                rows={3}
-              />
-              <div className="flex justify-end mt-2">
-                <Button
-                  size="sm"
-                  onClick={() => commentMutation.mutate({ content: commentText, rating: commentRating })}
-                  isLoading={commentMutation.isPending}
-                  disabled={!commentText.trim()}
-                >
-                  发表评论
-                </Button>
-              </div>
+            <div className="kb-actions">
+              <button type="button" className="d-btn" onClick={onDownload} disabled={action === 'download'}>
+                <Download aria-hidden="true" />
+                {action === 'download' ? '正在记录…' : '下载资料（扣 2 积分）'}
+              </button>
+              <button type="button" className="d-btn soft" onClick={onFavorite} disabled={action === 'favorite'}>
+                <Bookmark aria-hidden="true" />
+                {favorited ? '已收藏' : '收藏'}
+              </button>
+              {fileHref ? (
+                <a href={fileHref} target="_blank" rel="noreferrer" className="d-btn ghost">
+                  <ExternalLink aria-hidden="true" /> 打开文件
+                </a>
+              ) : (
+                <span className="kb-meta">未记录文件路径</span>
+              )}
+              {canDelete ? (
+                <button type="button" className="d-btn ghost" onClick={onDelete}>
+                  <Trash2 aria-hidden="true" /> 删除
+                </button>
+              ) : null}
             </div>
+            <p className="kb-note">
+              下载接口会扣除积分并返回记录，但当前不代理文件传输；文件能否打开取决于上传时保存的路径。
+            </p>
+          </div>
 
-            {/* Comments list */}
+          <section className="kb-comments">
+            <div className="kb-section-head">
+              <span className="mono">COMMENTS</span>
+              <h2>评论与评分</h2>
+              <span className="kb-meta">{comments.length} 条</span>
+            </div>
+            <form onSubmit={onSubmitComment} className="kb-form">
+              {commentError ? <div className="kb-error">{commentError}</div> : null}
+              <div className="kb-field">
+                <label htmlFor="comment-text">写下你的使用感受</label>
+                <textarea
+                  id="comment-text"
+                  className="kb-textarea"
+                  value={commentText}
+                  onChange={(event) => setCommentText(event.target.value)}
+                  placeholder="这条资料对哪门课、哪次考试有帮助？"
+                />
+              </div>
+              <div className="kb-inline">
+                <label className="kb-field" style={{ margin: 0 }}>
+                  <span>评分</span>
+                  <select className="kb-select" value={rating} onChange={(event) => setRating(Number(event.target.value))}>
+                    {[5, 4, 3, 2, 1].map((value) => (
+                      <option key={value} value={value}>{value} 星</option>
+                    ))}
+                  </select>
+                </label>
+                <button type="submit" className="d-btn soft"><MessageSquare aria-hidden="true" /> 发表评论</button>
+              </div>
+            </form>
             {comments.length === 0 ? (
-              <EmptyState title="暂无评论" description="来第一个评论吧！" />
+              <p className="kb-empty-note">还没有评论。第一条评论会显示在这里。</p>
             ) : (
-              <div className="space-y-4">
-                {comments.map((c: Record<string, unknown>, i: number) => (
-                  <div key={i} className="flex gap-3 p-3 rounded-lg hover:bg-gray-50">
-                    <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-medium text-indigo-600">
-                        {(c.user_name as string)?.charAt(0) || 'U'}
+              <div className="kb-comment-list">
+                {comments.map((comment) => (
+                  <div key={comment.id} className="kb-comment">
+                    <div>
+                      <strong>{comment.user_display_name || '匿名用户'}</strong>
+                      <span className="kb-meta"> · {formatDate(comment.created_at)}</span>
+                    </div>
+                    {comment.rating ? (
+                      <span className="kb-stars" aria-label={comment.rating + ' 星'}>
+                        {Array.from({ length: 5 }, (_, index) => (
+                          <Star key={index} aria-hidden="true" fill={index < comment.rating! ? 'currentColor' : 'none'} />
+                        ))}
                       </span>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-900">{c.user_name as string}</span>
-                        <StarRating rating={(c.rating as number) || 0} size="sm" />
-                        <span className="text-xs text-gray-400">{formatDate(c.created_at as string)}</span>
-                      </div>
-                      <p className="text-sm text-gray-600 mt-1">{c.content as string}</p>
-                    </div>
+                    ) : null}
+                    <p>{comment.content || '（无文字评论）'}</p>
                   </div>
                 ))}
               </div>
             )}
-          </Card>
-        </div>
+          </section>
+        </article>
 
-        {/* Sidebar */}
-        <div className="space-y-4">
-          {/* File info */}
-          <Card>
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">文件信息</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center gap-2 text-gray-600">
-                <Badge>{typeInfo.label}</Badge>
-              </div>
-              <p className="text-gray-600">
-                <span className="text-gray-400">大小：</span>{formatFileSize((r.file_size as number) || 0)}
-              </p>
-              {r.pages ? <p className="text-gray-600">
-                <span className="text-gray-400">页数：</span>{String(r.pages)} 页
-              </p> : null}
-              <p className="text-gray-600">
-                <span className="text-gray-400">上传时间：</span>{formatDate(r.created_at as string)}
-              </p>
-            </div>
-            <div className="flex items-center gap-4 mt-4 pt-3 border-t border-gray-100 text-xs text-gray-400">
-              <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {formatCount((r.view_count as number) || 0)}</span>
-              <span className="flex items-center gap-1"><Download className="w-3 h-3" /> {formatCount((r.download_count as number) || 0)}</span>
-              <span className="flex items-center gap-1"><Heart className="w-3 h-3" /> {formatCount((r.like_count as number) || 0)}</span>
-            </div>
-          </Card>
-
-          {/* Uploader */}
-          <Card>
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">上传者</h3>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
-                <User className="w-5 h-5 text-indigo-600" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900">
-                  {r.uploader_name as string || '匿名用户'}
-                </p>
-                <p className="text-xs text-gray-500">
-                  {r.uploader_points as string || 0} 积分
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
+        <aside className="kb-aside">
+          <div className="kb-panel">
+            <span className="mono">FILE / METADATA</span>
+            <dl className="kb-facts">
+              <div><dt>文件大小</dt><dd>{formatFileSize(resource.file_size)}</dd></div>
+              <div><dt>页码</dt><dd>{resource.page_count ?? '—'}</dd></div>
+              <div><dt>学年</dt><dd>{resource.year ?? '—'}</dd></div>
+              <div><dt>学期</dt><dd>{resource.semester_season || '—'}</dd></div>
+              <div><dt>下载</dt><dd>{resource.download_count}</dd></div>
+              <div><dt>浏览</dt><dd>{resource.view_count}</dd></div>
+              <div><dt>收藏</dt><dd>{resource.favorite_count}</dd></div>
+              <div><dt>评分</dt><dd>{resource.avg_rating ? resource.avg_rating.toFixed(1) + ' / 5' : '暂无'}</dd></div>
+            </dl>
+          </div>
+          <div className="kb-panel">
+            <span className="mono">UPLOADER</span>
+            <strong>{resource.uploader_name || '匿名上传'}</strong>
+            <p className="kb-meta">上传者信息来自账号资料，不展示邮箱与学号。</p>
+          </div>
+        </aside>
       </div>
     </div>
   );

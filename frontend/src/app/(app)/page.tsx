@@ -1,362 +1,273 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Search,
-  FileText,
-  GraduationCap,
-  Trophy,
-  ArrowRightLeft,
+  ArrowRight,
+  ArrowUpRight,
   BookOpen,
-  Clock,
-  Download,
-  Eye,
-  Heart,
-  Star,
-  Flame,
-  TrendingUp,
-  User,
+  Compass,
+  GraduationCap,
+  Search,
+  Trophy,
+  Waypoints,
 } from 'lucide-react';
 import api from '@/lib/api';
-import { formatDate, formatRelative, formatFileSize, formatCount } from '@/lib/utils';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { SkeletonCard, Skeleton } from '@/components/ui/Skeleton';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { StarRating } from '@/components/ui/StarRating';
-import { ResourceTypeIcon } from '@/components/ui/ResourceTypeIcon';
+import type { BaoyanPolicy, Competition, Resource } from '@/types';
+import { formatDate } from '@/lib/format';
+import { EmptyState, ErrorNote, ResourceRow, SectionHead } from '@/components/kb/parts';
 
-const moduleCards = [
-  { href: '/resources?type=exam', label: '试卷资料', desc: '历年考试真题', icon: FileText, color: 'bg-blue-500' },
-  { href: '/baoyan', label: '保研中心', desc: '推免政策与经验', icon: GraduationCap, color: 'bg-purple-500' },
-  { href: '/competitions', label: '竞赛地图', desc: '学科竞赛全攻略', icon: Trophy, color: 'bg-amber-500' },
-  { href: '/transfer', label: '转专业', desc: '转专业指南', icon: ArrowRightLeft, color: 'bg-green-500' },
-  { href: '/kaoyan', label: '考研中心', desc: '考研数据查询', icon: BookOpen, color: 'bg-rose-500' },
+type Counts = { resources: number | null; policies: number | null; experiences: number | null; courses: number | null };
+
+const modules = [
+  { href: '/resources', label: '课程资料', note: '试卷 · 笔记 · 课件', icon: BookOpen, code: '01' },
+  { href: '/baoyan', label: '保研政策', note: '政策 · 经验 · 时间线', icon: GraduationCap, code: '02' },
+  { href: '/competitions', label: '竞赛目录', note: '赛事 · 级别 · 官网', icon: Trophy, code: '03' },
+  { href: '/transfer', label: '转专业', note: '政策 · 案例', icon: Waypoints, code: '04' },
+  { href: '/kaoyan', label: '考研信息', note: '院校 · 分数线', icon: Compass, code: '05' },
 ];
 
 export default function HomePage() {
   const router = useRouter();
+  const [q, setQ] = useState('');
+  const [counts, setCounts] = useState<Counts>({ resources: null, policies: null, experiences: null, courses: null });
+  const [latest, setLatest] = useState<Resource[]>([]);
+  const [policies, setPolicies] = useState<BaoyanPolicy[]>([]);
+  const [competitions, setCompetitions] = useState<Competition[]>([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const { data: newsData, isLoading: newsLoading } = useQuery({
-    queryKey: ['news'],
-    queryFn: () => api.get('/scraper/latest?limit=5').then((r) => r.data),
-  });
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError('');
+      const [resourcePage, experiencePage, coursePage, policyRes, competitionRes] = await Promise.allSettled([
+        api.get('/resources', { params: { page: 1, page_size: 6, sort: 'newest' } }),
+        api.get('/baoyan/experiences', { params: { page: 1, page_size: 1 } }),
+        api.get('/courses', { params: { page: 1, page_size: 1 } }),
+        api.get('/baoyan/policies'),
+        api.get('/competitions'),
+      ]);
+      if (cancelled) return;
+      if (resourcePage.status === 'fulfilled') {
+        setLatest(resourcePage.value.data.items ?? []);
+        setCounts((prev) => ({ ...prev, resources: resourcePage.value.data.total ?? 0 }));
+      } else {
+        setError('首页数据没有加载成功：后端可能未启动。页面保留入口，不显示占位统计。');
+      }
+      if (experiencePage.status === 'fulfilled') {
+        setCounts((prev) => ({ ...prev, experiences: experiencePage.value.data.total ?? 0 }));
+      }
+      if (coursePage.status === 'fulfilled') {
+        setCounts((prev) => ({ ...prev, courses: coursePage.value.data.total ?? 0 }));
+      }
+      if (policyRes.status === 'fulfilled') {
+        setPolicies((policyRes.value.data ?? []).slice(0, 3));
+        setCounts((prev) => ({ ...prev, policies: (policyRes.value.data ?? []).length }));
+      }
+      if (competitionRes.status === 'fulfilled') {
+        setCompetitions((competitionRes.value.data ?? []).slice(0, 4));
+      }
+      setLoading(false);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const { data: popularData, isLoading: popularLoading } = useQuery({
-    queryKey: ['popular-resources'],
-    queryFn: () => api.get('/resources?sort=downloads&page_size=5').then((r) => r.data),
-  });
+  function onSearch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!q.trim()) return;
+    router.push('/search?q=' + encodeURIComponent(q.trim()));
+  }
 
-  const { data: baoyanData, isLoading: baoyanLoading } = useQuery({
-    queryKey: ['baoyan-policies'],
-    queryFn: () => api.get('/baoyan/policies?year=2026').then((r) => r.data),
-  });
-
-  const { data: competitionsData, isLoading: compLoading } = useQuery({
-    queryKey: ['competitions'],
-    queryFn: () => api.get('/competitions').then((r) => r.data),
-  });
-
-  const { data: leaderboardData, isLoading: leaderboardLoading } = useQuery({
-    queryKey: ['leaderboard'],
-    queryFn: () => api.get('/points/leaderboard?limit=5').then((r) => r.data),
-  });
-
-  const { data: newestData, isLoading: newestLoading } = useQuery({
-    queryKey: ['newest-resources'],
-    queryFn: () => api.get('/resources?sort=newest&page_size=10').then((r) => r.data),
-  });
-
-  const news = Array.isArray(newsData) ? newsData : [];
-  const popular = Array.isArray(popularData?.items) ? popularData.items : Array.isArray(popularData) ? popularData : [];
-  const baoyan = Array.isArray(baoyanData?.items) ? baoyanData.items : Array.isArray(baoyanData) ? baoyanData : [];
-  const competitions = Array.isArray(competitionsData?.items) ? competitionsData.items : Array.isArray(competitionsData) ? competitionsData : [];
-  const leaderboard = Array.isArray(leaderboardData?.items) ? leaderboardData.items : Array.isArray(leaderboardData) ? leaderboardData : [];
-  const newest = Array.isArray(newestData?.items) ? newestData.items : Array.isArray(newestData) ? newestData : [];
+  const stats = [
+    { value: counts.resources, label: '条课程资料', href: '/resources' },
+    { value: counts.policies, label: '条保研政策', href: '/baoyan' },
+    { value: counts.experiences, label: '条保研经验', href: '/baoyan?tab=experiences' },
+    { value: counts.courses, label: '门课程索引', href: '/resources' },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-purple-600 p-8 lg:p-12 text-white">
-        <div className="relative z-10">
-          <h1 className="text-3xl lg:text-4xl font-bold mb-2">
-            <span className="text-3xl mr-2">📚</span>南邮知识库
+    <div className="kb-page">
+      <section className="kb-hero">
+        <div className="kb-hero-main">
+          <p className="kb-kicker">南京邮电大学 · 学生资料索引</p>
+          <h1>
+            资料有出处，
+            <br />
+            经验可检索。
           </h1>
-          <p className="text-indigo-100 text-lg mb-6">
-            南京邮电大学最大的学生成长资料平台
+          <p className="kb-lede">
+            课程试卷、保研政策、竞赛信息与转专业记录集中在这里。每条数据都带来源字段；
+            没有记录时显示为空，不用随机内容补位。
           </p>
-          <div className="max-w-xl">
-            <div
-              className="flex items-center bg-white/20 backdrop-blur rounded-xl px-4 py-3 cursor-pointer hover:bg-white/30 transition-colors"
-              onClick={() => router.push('/search')}
-            >
-              <Search className="w-5 h-5 text-indigo-200 mr-3" />
-              <span className="text-indigo-100">搜索试卷、经验、竞赛...</span>
-            </div>
+          <form className="kb-search" onSubmit={onSearch} role="search">
+            <Search aria-hidden="true" />
+            <input
+              value={q}
+              onChange={(event) => setQ(event.target.value)}
+              placeholder="搜索课程、资料、保研经验…"
+              aria-label="搜索知识库"
+            />
+            <button type="submit">检索</button>
+          </form>
+          <div className="kb-note">
+            <span className="mono">INDEX STATUS</span>
+            <span>
+              {loading ? '正在读取实时总数…' : '统计来自资源、课程与政策接口的 total 字段。'}
+            </span>
           </div>
         </div>
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/3 translate-x-1/3" />
-        <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-white/5 rounded-full translate-y-1/3" />
-      </div>
 
-      {/* Module Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        {moduleCards.map((mod) => {
-          const Icon = mod.icon;
-          return (
-            <Link
-              key={mod.href}
-              href={mod.href}
-              className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md hover:border-gray-300 transition-all group"
-            >
-              <div className={`w-10 h-10 rounded-lg ${mod.color} flex items-center justify-center mb-3`}>
-                <Icon className="w-5 h-5 text-white" />
-              </div>
-              <h3 className="text-sm font-semibold text-gray-900">{mod.label}</h3>
-              <p className="text-xs text-gray-500 mt-0.5">{mod.desc}</p>
-            </Link>
-          );
-        })}
-      </div>
-
-      {/* Two-column: News + Popular */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Latest News */}
-        <Card>
-          <div className="flex items-center gap-2 mb-4">
-            <Clock className="w-5 h-5 text-indigo-600" />
-            <h2 className="text-base font-semibold text-gray-900">最新动态</h2>
+        <aside className="kb-plate" aria-label="资料库索引">
+          <div className="kb-plate-head">
+            <span className="mono">ARCHIVE / NJUPT</span>
+            <span className="kb-plate-mark">知</span>
           </div>
-          {newsLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-5 w-full" />
-              ))}
-            </div>
-          ) : news.length === 0 ? (
-            <EmptyState icon={Clock} title="暂无动态" description="最新校园动态将在这里显示" />
+          <dl className="kb-stats">
+            {stats.map((stat) => (
+              <div key={stat.label}>
+                <dt>
+                  <Link href={stat.href}>{stat.label}</Link>
+                </dt>
+                <dd>{stat.value === null ? '—' : stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="kb-plate-foot">
+            <span className="mono">SOURCE: API TOTAL</span>
+            <span className="mono">NO MOCK DATA</span>
+          </div>
+        </aside>
+      </section>
+
+      {error ? <ErrorNote message={error} /> : null}
+
+      <section className="kb-section kb-band">
+        <div className="kb-section-head">
+          <span className="mono">DIRECTORY / 01—05</span>
+          <h2>按需求进入</h2>
+          <Link href="/search" className="d-mini">
+            全局搜索 <ArrowRight aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="kb-modules">
+          {modules.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link key={item.href} href={item.href} className="kb-module">
+                <span className="kb-module-index mono">{item.code}</span>
+                <Icon aria-hidden="true" />
+                <strong>{item.label}</strong>
+                <span>{item.note}</span>
+                <ArrowUpRight aria-hidden="true" className="kb-module-arrow" />
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="kb-columns kb-section">
+        <div className="kb-panel">
+          <SectionHead
+            label="LATEST / RESOURCE"
+            title="最近上传"
+            action={
+              <Link href="/resources" className="d-mini">
+                全部资料 <ArrowRight aria-hidden="true" />
+              </Link>
+            }
+          />
+          {loading ? (
+            <p className="kb-empty-note">正在读取最近资料…</p>
+          ) : latest.length === 0 ? (
+            <EmptyState
+              title="还没有课程资料"
+              description="数据库为空或后端未连接。上传第一份资料后，这里会显示真实条目。"
+              actionHref="/upload"
+              actionLabel="上传资料"
+            />
           ) : (
-            <div className="space-y-3">
-              {news.slice(0, 5).map((item: Record<string, unknown>, i: number) => (
-                <a
-                  key={i}
-                  href={(item.link as string) || '#'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block hover:bg-gray-50 rounded-lg p-2 -mx-2 transition-colors"
-                >
-                  <p className="text-sm text-gray-900 line-clamp-2">{item.title as string}</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    {item.published_at ? formatRelative(item.published_at as string) : ''}
-                  </p>
-                </a>
+            <div className="kb-rows">
+              {latest.map((resource) => (
+                <ResourceRow key={resource.id} resource={resource} />
               ))}
             </div>
           )}
-        </Card>
+        </div>
 
-        {/* Popular Resources */}
-        <Card>
-          <div className="flex items-center gap-2 mb-4">
-            <Flame className="w-5 h-5 text-orange-500" />
-            <h2 className="text-base font-semibold text-gray-900">热门资料</h2>
+        <aside className="kb-panel flush">
+          <div className="kb-panel-head">
+            <span className="mono">POLICY / BAOYAN</span>
+            <Link href="/baoyan" className="d-mini">
+              查看 <ArrowRight aria-hidden="true" />
+            </Link>
           </div>
-          {popularLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-12 w-full" />
-              ))}
-            </div>
-          ) : popular.length === 0 ? (
-            <EmptyState icon={Flame} title="暂无热门资料" />
+          {policies.length === 0 ? (
+            <p className="kb-empty-note">暂无已核验的保研政策记录。</p>
           ) : (
-            <div className="space-y-2">
-              {popular.slice(0, 5).map((item: Record<string, unknown>, i: number) => (
-                <Link
-                  key={i}
-                  href={`/resources/${item.id}`}
-                  className="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <ResourceTypeIcon type={(item.resource_type as string) || 'other'} size="sm" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
-                      {item.title as string}
+            <div className="kb-rows">
+              {policies.map((policy) => (
+                <Link key={policy.id} href="/baoyan" className="kb-item">
+                  <span className="mono kb-index">{policy.year}</span>
+                  <div>
+                    <strong>{policy.total_quota ? '总名额 ' + policy.total_quota : '名额未标注'}</strong>
+                    <p className="kb-meta">
+                      GPA 下限 {policy.gpa_min ?? '未标注'} · {policy.is_verified ? '已核验' : '未核验'}
                     </p>
-                    <div className="flex items-center gap-3 text-xs text-gray-400 mt-0.5">
-                      <span className="flex items-center gap-0.5">
-                        <Download className="w-3 h-3" /> {formatCount((item.download_count as number) || 0)}
-                      </span>
-                      <span className="flex items-center gap-0.5">
-                        <Star className="w-3 h-3" /> {(item.avg_rating as number)?.toFixed(1) || '-'}
-                      </span>
-                    </div>
                   </div>
+                  <span className="kb-pill">{policy.source_type || '来源未标注'}</span>
+                  <time className="kb-meta">{formatDate(policy.created_at)}</time>
                 </Link>
               ))}
             </div>
           )}
-        </Card>
-
-        {/* Baoyan Policies */}
-        <Card>
-          <div className="flex items-center gap-2 mb-4">
-            <GraduationCap className="w-5 h-5 text-purple-600" />
-            <h2 className="text-base font-semibold text-gray-900">保研动态</h2>
+          <div className="kb-note kb-note-inside">
+            <span className="mono">READING NOTE</span>
+            <span>政策字段以 source_url 原文为准；此处仅做索引。</span>
           </div>
-          {baoyanLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-16 w-full" />
-              ))}
-            </div>
-          ) : baoyan.length === 0 ? (
-            <EmptyState icon={GraduationCap} title="暂无保研动态" />
-          ) : (
-            <div className="space-y-3">
-              {baoyan.slice(0, 3).map((item: Record<string, unknown>, i: number) => (
-                <div key={i} className="p-3 bg-purple-50 rounded-lg">
-                  <p className="text-sm font-medium text-purple-900">{item.college_name as string}</p>
-                  <p className="text-xs text-purple-600 mt-1">
-                    名额: {item.quota as string || '待公布'} | 要求: {(item.requirements as string)?.slice(0, 50) || '详见政策'}...
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
+        </aside>
+      </section>
 
-        {/* Leaderboard */}
-        <Card>
-          <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-green-600" />
-            <h2 className="text-base font-semibold text-gray-900">贡献排行榜</h2>
-          </div>
-          {leaderboardLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full" />
-              ))}
-            </div>
-          ) : leaderboard.length === 0 ? (
-            <EmptyState icon={TrendingUp} title="暂无排名" />
-          ) : (
-            <div className="space-y-2">
-              {leaderboard.slice(0, 5).map((item: Record<string, unknown>, i: number) => (
-                <div key={i} className="flex items-center gap-3 p-2">
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                    i === 0 ? 'bg-amber-100 text-amber-700' :
-                    i === 1 ? 'bg-gray-200 text-gray-600' :
-                    i === 2 ? 'bg-orange-100 text-orange-700' :
-                    'bg-gray-100 text-gray-500'
-                  }`}>
-                    {i + 1}
-                  </div>
-                  <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center">
-                    <User className="w-4 h-4 text-indigo-600" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">{item.display_name as string}</p>
-                    <p className="text-xs text-gray-400">{item.points as number} 积分</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      </div>
-
-      {/* Competitions Section */}
-      {competitions.length > 0 && (
-        <Card>
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-amber-600" />
-              <h2 className="text-base font-semibold text-gray-900">竞赛列表</h2>
-            </div>
-            <Link href="/competitions" className="text-sm text-indigo-600 hover:text-indigo-700">
-              查看全部 →
+      <section className="kb-section">
+        <SectionHead
+          label="COMPETITION / INDEX"
+          title="竞赛索引"
+          action={
+            <Link href="/competitions" className="d-mini">
+              全部竞赛 <ArrowRight aria-hidden="true" />
             </Link>
-          </div>
-          {compLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {competitions.slice(0, 6).map((comp: Record<string, unknown>, i: number) => (
-                <div key={i} className="p-4 bg-amber-50 rounded-xl">
-                  <h3 className="text-sm font-semibold text-gray-900">{comp.name as string}</h3>
-                  <div className="flex items-center gap-2 mt-2">
-                    <StarRating rating={(comp.difficulty as number) || 3} size="sm" />
-                    <span className="text-xs text-gray-500">
-                      {comp.registration_period as string || '待定'}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {((comp.suitable_majors as string) || '').split(',').slice(0, 3).map((tag: string, j: number) => (
-                      <Badge key={j} color="gray">{tag.trim()}</Badge>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      )}
-
-      {/* Newest Uploads */}
-      <Card>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-blue-600" />
-            <h2 className="text-base font-semibold text-gray-900">最新上传</h2>
-          </div>
-          <Link href="/resources?sort=newest" className="text-sm text-indigo-600 hover:text-indigo-700">
-            查看全部 →
-          </Link>
-        </div>
-        {newestLoading ? (
-          <div className="space-y-4">
-            {Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)}
-          </div>
-        ) : newest.length === 0 ? (
-          <EmptyState title="暂无资料" />
+          }
+        />
+        {competitions.length === 0 ? (
+          <p className="kb-empty-note">暂无竞赛记录。</p>
         ) : (
-          <div className="space-y-3">
-            {newest.slice(0, 5).map((item: Record<string, unknown>, i: number) => (
-              <Link
-                key={i}
-                href={`/resources/${item.id}`}
-                className="flex items-start gap-4 p-3 -mx-3 rounded-xl hover:bg-gray-50 transition-colors"
-              >
-                <ResourceTypeIcon type={(item.resource_type as string) || 'other'} size="md" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900">
-                    {item.title as string}
-                  </p>
-                  <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-                    {(item.description as string) || '暂无描述'}
-                  </p>
-                  <div className="flex items-center gap-4 mt-2 text-xs text-gray-400">
-                    <span className="flex items-center gap-0.5">
-                      <Download className="w-3 h-3" /> {formatCount((item.download_count as number) || 0)}
-                    </span>
-                    <span className="flex items-center gap-0.5">
-                      <Eye className="w-3 h-3" /> {formatCount((item.view_count as number) || 0)}
-                    </span>
-                    <span className="flex items-center gap-0.5">
-                      <Heart className="w-3 h-3" /> {formatCount((item.like_count as number) || 0)}
-                    </span>
-                    <span>{formatRelative((item.created_at as string))}</span>
-                  </div>
+          <div className="kb-cards">
+            {competitions.map((competition) => (
+              <article key={competition.id} className="kb-card">
+                <span className="kb-pill">{competition.category || '未分类'}</span>
+                <h3>{competition.name}</h3>
+                <p>{competition.description || '暂无描述。'}</p>
+                <div className="kb-meta-line">
+                  <span>{competition.difficulty || '难度未标注'}</span>
+                  <span>{competition.registration_period || '报名时间未标注'}</span>
                 </div>
-              </Link>
+                {competition.official_url ? (
+                  <a href={competition.official_url} target="_blank" rel="noreferrer" className="d-mini">
+                    官网 <ArrowUpRight aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span className="kb-meta">暂无官网链接</span>
+                )}
+              </article>
             ))}
           </div>
         )}
-      </Card>
+      </section>
     </div>
   );
 }

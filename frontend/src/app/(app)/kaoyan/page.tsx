@@ -1,218 +1,211 @@
 'use client';
 
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import {
-  BookOpen,
-  School,
-  TrendingUp,
-  Users,
-  UserCheck,
-  BarChart3,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import api from '@/lib/api';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
-import { EmptyState } from '@/components/ui/EmptyState';
+import type { KaoyanMajor, KaoyanSchool, KaoyanScoreLine } from '@/types';
+import { EmptyState, ErrorNote, Loading } from '@/components/kb/parts';
 
 export default function KaoyanPage() {
-  const [selectedSchoolId, setSelectedSchoolId] = useState<number | null>(null);
-  const [selectedMajorId, setSelectedMajorId] = useState<number | null>(null);
+  const [schools, setSchools] = useState<KaoyanSchool[]>([]);
+  const [majors, setMajors] = useState<KaoyanMajor[]>([]);
+  const [lines, setLines] = useState<KaoyanScoreLine[]>([]);
+  const [schoolId, setSchoolId] = useState('');
+  const [majorId, setMajorId] = useState('');
+  const [loadingSchools, setLoadingSchools] = useState(true);
+  const [loadingMajors, setLoadingMajors] = useState(false);
+  const [loadingLines, setLoadingLines] = useState(false);
+  const [error, setError] = useState('');
 
-  const { data: schoolsData, isLoading: schoolsLoading } = useQuery({
-    queryKey: ['kaoyan-schools'],
-    queryFn: () => api.get('/kaoyan/schools').then((r) => r.data),
-  });
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoadingSchools(true);
+      setError('');
+      try {
+        const response = await api.get('/kaoyan/schools');
+        if (!cancelled) setSchools(Array.isArray(response.data) ? response.data : []);
+      } catch {
+        if (!cancelled) setError('考研院校列表没有加载成功。');
+      } finally {
+        if (!cancelled) setLoadingSchools(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const { data: majorsData, isLoading: majorsLoading } = useQuery({
-    queryKey: ['kaoyan-majors', selectedSchoolId],
-    queryFn: () => api.get(`/kaoyan/schools/${selectedSchoolId}/majors`).then((r) => r.data),
-    enabled: !!selectedSchoolId,
-  });
+  useEffect(() => {
+    if (!schoolId) {
+      setMajors([]);
+      setMajorId('');
+      return;
+    }
+    let cancelled = false;
+    async function load() {
+      setLoadingMajors(true);
+      setError('');
+      try {
+        const response = await api.get('/kaoyan/schools/' + schoolId + '/majors');
+        if (!cancelled) {
+          setMajors(Array.isArray(response.data) ? response.data : []);
+          setMajorId('');
+          setLines([]);
+        }
+      } catch {
+        if (!cancelled) setError('该院校的专业列表没有加载成功。');
+      } finally {
+        if (!cancelled) setLoadingMajors(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [schoolId]);
 
-  const { data: scoreLinesData, isLoading: scoresLoading } = useQuery({
-    queryKey: ['kaoyan-scores', selectedSchoolId, selectedMajorId],
-    queryFn: () =>
-      api
-        .get(`/kaoyan/score-lines?school_id=${selectedSchoolId}&major_id=${selectedMajorId}`)
-        .then((r) => r.data),
-    enabled: !!selectedSchoolId && !!selectedMajorId,
-  });
-
-  const schools = Array.isArray(schoolsData?.items) ? schoolsData.items : Array.isArray(schoolsData) ? schoolsData : [];
-  const majors = Array.isArray(majorsData?.items) ? majorsData.items : Array.isArray(majorsData) ? majorsData : [];
-  const scoreLines = Array.isArray(scoreLinesData?.items) ? scoreLinesData.items : Array.isArray(scoreLinesData) ? scoreLinesData : [];
-
-  const selectedSchool = schools.find((s: Record<string, unknown>) => s.id === selectedSchoolId);
-  const selectedMajor = majors.find((m: Record<string, unknown>) => m.id === selectedMajorId);
+  useEffect(() => {
+    if (!majorId) {
+      setLines([]);
+      return;
+    }
+    let cancelled = false;
+    async function load() {
+      setLoadingLines(true);
+      setError('');
+      try {
+        const response = await api.get('/kaoyan/score-lines', { params: { major_id: majorId } });
+        if (!cancelled) setLines(Array.isArray(response.data) ? response.data : []);
+      } catch {
+        if (!cancelled) setError('分数线没有加载成功。');
+      } finally {
+        if (!cancelled) setLoadingLines(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [majorId]);
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">考研中心</h1>
+    <div className="kb-page">
+      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
+      <header className="kb-pagehead">
+        <div>
+          <p className="kb-kicker">POSTGRADUATE EXAM / 考研</p>
+          <h1>考研院校与分数线</h1>
+          <p className="kb-lede">
+            按院校、专业逐层读取招生与分数线记录。空字段表示未收录，不用预测线或“经验值”补齐。
+          </p>
+        </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* School Selector */}
-        <Card>
-          <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <School className="w-4 h-4 text-indigo-600" /> 选择院校
-          </h3>
-          {schoolsLoading ? (
-            <div className="space-y-2">
-              {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
-            </div>
-          ) : (
-            <div className="space-y-1 max-h-80 overflow-y-auto">
-              {schools.map((s: Record<string, unknown>) => (
-                <button
-                  key={s.id as number}
-                  onClick={() => {
-                    setSelectedSchoolId(s.id as number);
-                    setSelectedMajorId(null);
-                  }}
-                  className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-colors ${
-                    selectedSchoolId === s.id
-                      ? 'bg-indigo-50 text-indigo-700 font-medium'
-                      : 'text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  {s.name as string}
-                </button>
-              ))}
-              {schools.length === 0 && (
-                <p className="text-sm text-gray-400 text-center py-4">暂无院校数据</p>
-              )}
-            </div>
-          )}
-        </Card>
+      {error ? <ErrorNote message={error} /> : null}
 
-        {/* Major Selector */}
-        <Card>
-          <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-indigo-600" /> 选择专业
-          </h3>
-          {!selectedSchoolId ? (
-            <EmptyState icon={BookOpen} title="请先选择院校" description="在左侧选择院校后可查看专业列表" />
-          ) : majorsLoading ? (
-            <div className="space-y-2">
-              {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
-            </div>
-          ) : (
-            <div className="space-y-1 max-h-80 overflow-y-auto">
-              {majors.map((m: Record<string, unknown>) => (
-                <button
-                  key={m.id as number}
-                  onClick={() => setSelectedMajorId(m.id as number)}
-                  className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-colors ${
-                    selectedMajorId === m.id
-                      ? 'bg-indigo-50 text-indigo-700 font-medium'
-                      : 'text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  {m.name as string}
-                </button>
-              ))}
-              {majors.length === 0 && (
-                <p className="text-sm text-gray-400 text-center py-4">暂无专业数据</p>
-              )}
-            </div>
-          )}
-        </Card>
+      <div className="kb-toolbar">
+        <label className="kb-select">
+          <select
+            value={schoolId}
+            onChange={(event) => setSchoolId(event.target.value)}
+            aria-label="选择院校"
+          >
+            <option value="">选择院校</option>
+            {schools.map((school) => (
+              <option key={school.id} value={school.id}>
+                {school.name}{school.is_njupt ? '（本校）' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="kb-select">
+          <select
+            value={majorId}
+            onChange={(event) => setMajorId(event.target.value)}
+            aria-label="选择专业"
+            disabled={!schoolId || loadingMajors}
+          >
+            <option value="">{loadingMajors ? '正在读取专业…' : '选择专业'}</option>
+            {majors.map((major) => (
+              <option key={major.id} value={major.id}>
+                {major.name}{major.college ? ' · ' + major.college : ''}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
-      {/* Score Lines */}
-      {selectedSchool && selectedMajor && (
-        <Card>
-          <h3 className="text-base font-semibold text-gray-900 mb-4">
-            {selectedSchool.name as string} - {selectedMajor.name as string} 复试分数线
-          </h3>
-          {scoresLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
-            </div>
-          ) : scoreLines.length === 0 ? (
-            <EmptyState icon={BarChart3} title="暂无分数线数据" />
-          ) : (
-            <>
-              {/* Table */}
-              <div className="overflow-x-auto mb-6">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="text-left py-3 px-4 font-medium text-gray-600">年份</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-600">总分线</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-600">政治</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-600">英语</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-600">数学</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-600">专业课</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-600">报考人数</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-600">录取人数</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-600">报录比</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {scoreLines.map((sl: Record<string, unknown>, i: number) => (
-                      <tr key={i} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-3 px-4 font-medium text-gray-900">{sl.year as string || '-'}</td>
-                        <td className="py-3 px-4">
-                          <Badge color="indigo">{sl.total_score_line as string || '-'}</Badge>
-                        </td>
-                        <td className="py-3 px-4 text-gray-600">{sl.politics_line as string || '-'}</td>
-                        <td className="py-3 px-4 text-gray-600">{sl.english_line as string || '-'}</td>
-                        <td className="py-3 px-4 text-gray-600">{sl.math_line as string || '-'}</td>
-                        <td className="py-3 px-4 text-gray-600">{sl.major_line as string || '-'}</td>
-                        <td className="py-3 px-4 text-gray-600">{sl.applicants as string || '-'}</td>
-                        <td className="py-3 px-4 text-gray-600">{sl.admitted as string || '-'}</td>
-                        <td className="py-3 px-4">
-                          {sl.applicants && sl.admitted ? (
-                            <Badge
-                              color={
-                                (sl.admitted as number) / (sl.applicants as number) > 0.3
-                                  ? 'green'
-                                  : (sl.admitted as number) / (sl.applicants as number) > 0.1
-                                  ? 'yellow'
-                                  : 'red'
-                              }
-                            >
-                              {((sl.admitted as number) / (sl.applicants as number) * 100).toFixed(1)}%
-                            </Badge>
-                          ) : (
-                            '-'
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+      {loadingSchools ? <Loading label="正在读取院校…" /> : null}
 
-              {/* Simple bar chart visualization */}
-              <div>
-                <h4 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-indigo-600" /> 分数线趋势
-                </h4>
-                <div className="flex items-end gap-4 h-40 px-4">
-                  {scoreLines.map((sl: Record<string, unknown>, i: number) => {
-                    const score = parseInt((sl.total_score_line as string) || '0', 10);
-                    const maxScore = 500;
-                    const height = Math.max(8, (score / maxScore) * 100);
-                    return (
-                      <div key={i} className="flex flex-col items-center gap-1 flex-1">
-                        <span className="text-xs font-medium text-gray-700">{score}</span>
-                        <div
-                          className="w-full max-w-[60px] bg-indigo-500 rounded-t-lg transition-all"
-                          style={{ height: `${height}%` }}
-                        />
-                        <span className="text-xs text-gray-400">{sl.year as string}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
-          )}
-        </Card>
-      )}
+      {!loadingSchools && schools.length === 0 ? (
+        <EmptyState title="还没有考研院校记录" description="数据库为空。考研信息需要真实院校与专业数据，页面不会生成示例。" />
+      ) : null}
+
+      {!loadingSchools && schools.length > 0 && !schoolId ? (
+        <div className="kb-cards">
+          {schools.map((school) => (
+            <button key={school.id} type="button" className="kb-card kb-card-button" onClick={() => setSchoolId(school.id)}>
+              <span className="kb-pill">{school.is_njupt ? '本校' : '院校'}</span>
+              <h2>{school.name}</h2>
+              <span className="kb-meta">查看专业与分数线</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {schoolId && majors.length === 0 && !loadingMajors ? (
+        <p className="kb-empty-note">该院校还没有收录专业。</p>
+      ) : null}
+
+      {majorId && loadingLines ? <Loading label="正在读取分数线…" /> : null}
+
+      {majorId && !loadingLines ? (
+        lines.length === 0 ? (
+          <p className="kb-empty-note">该专业还没有收录分数线。</p>
+        ) : (
+          <div className="kb-table-wrap">
+            <table className="kb-table">
+              <thead>
+                <tr>
+                  <th>年份</th>
+                  <th>总分线</th>
+                  <th>政治</th>
+                  <th>英语</th>
+                  <th>业务课一</th>
+                  <th>业务课二</th>
+                  <th>报考 / 录取</th>
+                  <th>最低 / 最高 / 平均</th>
+                  <th>来源</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lines.map((line) => (
+                  <tr key={line.id}>
+                    <td>{line.year}</td>
+                    <td>{line.total_score_line ?? '—'}</td>
+                    <td>{line.political_line ?? '—'}</td>
+                    <td>{line.english_line ?? '—'}</td>
+                    <td>{line.business1_line ?? '—'}</td>
+                    <td>{line.business2_line ?? '—'}</td>
+                    <td>{line.applicants ?? '—'} / {line.admitted ?? '—'}</td>
+                    <td>{line.lowest_score ?? '—'} / {line.highest_score ?? '—'} / {line.avg_score ?? '—'}</td>
+                    <td>
+                      {line.source_url ? (
+                        <a href={line.source_url} target="_blank" rel="noreferrer" aria-label="查看来源">
+                          <ExternalLink aria-hidden="true" style={{ width: 14, height: 14 }} />
+                        </a>
+                      ) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      ) : null}
     </div>
   );
 }

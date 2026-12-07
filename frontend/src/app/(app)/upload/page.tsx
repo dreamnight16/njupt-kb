@@ -1,288 +1,268 @@
-'use client';
+﻿'use client';
 
-import { useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { useDropzone } from 'react-dropzone';
-import { UploadCloud, File, X, Search } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, FileUp, Search, UploadCloud } from 'lucide-react';
 import api from '@/lib/api';
-import { formatFileSize } from '@/lib/utils';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Badge } from '@/components/ui/Badge';
-import toast from 'react-hot-toast';
+import type { Course } from '@/types';
+import { formatFileSize, RESOURCE_TYPES } from '@/lib/format';
+import { ErrorNote } from '@/components/kb/parts';
 
-const RESOURCE_TYPES = [
-  { value: 'exam', label: '试卷' },
-  { value: 'ppt', label: 'PPT课件' },
-  { value: 'note', label: '笔记' },
-  { value: 'review', label: '复习资料' },
-  { value: 'lab_report', label: '实验报告' },
-  { value: 'textbook', label: '教材' },
-  { value: 'code', label: '代码' },
-  { value: 'other', label: '其他' },
-];
+interface UploadedFile {
+  file_name: string;
+  original_name: string;
+  file_path: string;
+  file_size: number;
+  file_type: string;
+}
 
 export default function UploadPage() {
   const router = useRouter();
-  const [file, setFile] = useState<File | null>(null);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [resourceType, setResourceType] = useState('other');
-  const [year, setYear] = useState(new Date().getFullYear().toString());
-  const [semester, setSemester] = useState('1');
-  const [courseSearch, setCourseSearch] = useState('');
-  const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
-  const [selectedCourseName, setSelectedCourseName] = useState('');
-  const [pageCount, setPageCount] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const { data: coursesData } = useQuery({
-    queryKey: ['courses-search', courseSearch],
-    queryFn: () => {
-      if (courseSearch.length < 2) return [];
-      return api.get(`/courses?search=${encodeURIComponent(courseSearch)}`).then((r) => r.data);
-    },
-    enabled: courseSearch.length >= 2,
+  const [file, setFile] = useState<UploadedFile | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [fileError, setFileError] = useState('');
+  const [courseQuery, setCourseQuery] = useState('');
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [courseLoading, setCourseLoading] = useState(false);
+  const [form, setForm] = useState({
+    title: '',
+    description: '',
+    resource_type: 'exam',
+    year: String(new Date().getFullYear()),
+    semester_season: '',
+    page_count: '',
   });
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
-  const courses = Array.isArray(coursesData) ? coursesData : [];
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
-      setFile(acceptedFiles[0]);
-      if (!title) {
-        // Auto-fill title from filename
-        const name = acceptedFiles[0].name.replace(/\.[^/.]+$/, '');
-        setTitle(name);
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      if (!courseQuery.trim()) {
+        setCourses([]);
+        return;
       }
-    }
-  }, [title]);
+      setCourseLoading(true);
+      try {
+        const response = await api.get('/courses', { params: { search: courseQuery.trim(), page_size: 8 } });
+        if (!cancelled) setCourses(Array.isArray(response.data?.items) ? response.data.items : []);
+      } catch {
+        if (!cancelled) setCourses([]);
+      } finally {
+        if (!cancelled) setCourseLoading(false);
+      }
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [courseQuery]);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    maxFiles: 1,
-    accept: {
-      'application/pdf': ['.pdf'],
-      'application/msword': ['.doc'],
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-      'application/vnd.ms-powerpoint': ['.ppt', '.pptx'],
-      'application/zip': ['.zip'],
-      'application/x-rar-compressed': ['.rar'],
-    },
-  });
-
-  const handleSubmit = async () => {
-    if (!file) {
-      toast.error('请选择文件');
-      return;
-    }
-    if (!title.trim()) {
-      toast.error('请输入标题');
-      return;
-    }
-    if (!selectedCourse) {
-      toast.error('请选择课程');
-      return;
-    }
-
-    setIsSubmitting(true);
+  async function onPickFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const picked = event.target.files?.[0];
+    if (!picked) return;
+    setFileError('');
+    setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('title', title);
-      formData.append('description', description);
-      formData.append('resource_type', resourceType);
-      formData.append('course_id', String(selectedCourse));
-      formData.append('year', year);
-      formData.append('semester', semester);
-      if (pageCount) formData.append('pages', pageCount);
-
-      await api.post('/resources', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      toast.success('上传成功！');
-      router.push('/resources');
+      const body = new FormData();
+      body.append('file', picked);
+      const response = await api.post('/upload', body);
+      setFile(response.data);
+      if (!form.title) {
+        setForm((prev) => ({ ...prev, title: picked.name.replace(/\.[^.]+$/, '') }));
+      }
+      window.DNDL?.toast?.('文件已保存，填写资料信息后发布');
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || '上传失败，请重试';
-      toast.error(msg);
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setFileError(detail || '文件上传失败：文件可能超过大小限制，或登录状态已失效。');
     } finally {
-      setIsSubmitting(false);
+      setUploading(false);
+      event.target.value = '';
     }
-  };
+  }
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    if (!file) {
+      setError('请先上传文件。');
+      return;
+    }
+    if (!course) {
+      setError('请从课程搜索结果中选择课程。课程不存在时不能发布资料。');
+      return;
+    }
+    if (!form.title.trim()) {
+      setError('资料标题不能为空。');
+      return;
+    }
+    setPending(true);
+    try {
+      const response = await api.post('/resources', {
+        course_id: course.id,
+        title: form.title.trim(),
+        description: form.description.trim() || null,
+        resource_type: form.resource_type,
+        file_path: 'uploads/' + file.file_name,
+        file_name: file.original_name,
+        file_size: file.file_size,
+        file_type: file.file_type,
+        page_count: form.page_count ? Number(form.page_count) : null,
+        year: form.year ? Number(form.year) : null,
+        semester_season: form.semester_season || null,
+      });
+      window.DNDL?.toast?.('资料已发布');
+      router.replace('/resources/' + response.data.id);
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : '发布失败。请检查必填字段后重试。');
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">上传资料</h1>
-
-      {/* Drop zone */}
-      <Card>
-        <div
-          {...getRootProps()}
-          className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
-            isDragActive
-              ? 'border-indigo-500 bg-indigo-50'
-              : 'border-gray-300 hover:border-indigo-400 hover:bg-gray-50'
-          }`}
-        >
-          <input {...getInputProps()} />
-          {file ? (
-            <div className="flex items-center justify-center gap-3">
-              <File className="w-8 h-8 text-indigo-600" />
-              <div className="text-left">
-                <p className="text-sm font-medium text-gray-900">{file.name}</p>
-                <p className="text-xs text-gray-500">{formatFileSize(file.size)}</p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setFile(null);
-                }}
-                className="p-1 hover:bg-gray-100 rounded"
-              >
-                <X className="w-4 h-4 text-gray-400" />
-              </button>
-            </div>
-          ) : (
-            <>
-              <UploadCloud className="w-10 h-10 text-gray-400 mx-auto mb-3" />
-              <p className="text-sm text-gray-600">
-                拖拽文件到此处，或<span className="text-indigo-600">点击选择</span>
-              </p>
-              <p className="text-xs text-gray-400 mt-1">
-                支持 PDF, Word, PPT, ZIP, RAR
-              </p>
-            </>
-          )}
+    <div className="kb-page">
+      <Link href="/resources" className="kb-back mono"><ArrowLeft aria-hidden="true" /> RESOURCE INDEX</Link>
+      <header className="kb-pagehead">
+        <div>
+          <p className="kb-kicker">UPLOAD / 贡献资料</p>
+          <h1>上传课程资料</h1>
+          <p className="kb-lede">
+            文件先保存到本地上传目录，再以 JSON 元数据创建资料记录。只有上传成功的文件和已存在的课程
+            才能发布；发布后获得积分。
+          </p>
         </div>
-      </Card>
+        <aside className="kb-pagehead-aside">
+          <span className="mono">TWO STEPS / FILE + RECORD</span>
+        </aside>
+      </header>
 
-      {/* Form */}
-      <Card>
-        <div className="space-y-4">
-          <Input
-            label="标题"
-            placeholder="资料标题"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-
-          <Input
-            label="描述"
-            placeholder="简要描述资料内容"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-
-          {/* Resource type */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">资料类型</label>
-            <div className="flex flex-wrap gap-2">
-              {RESOURCE_TYPES.map((t) => (
-                <button
-                  key={t.value}
-                  onClick={() => setResourceType(t.value)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-                    resourceType === t.value
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Course selector */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">课程</label>
-            {selectedCourse ? (
-              <div className="flex items-center gap-2 p-2 bg-indigo-50 rounded-lg">
-                <span className="text-sm text-indigo-700">{selectedCourseName}</span>
-                <button
-                  onClick={() => { setSelectedCourse(null); setSelectedCourseName(''); }}
-                  className="text-indigo-400 hover:text-indigo-600"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+      <div className="kb-upload-grid">
+        <section className="kb-panel">
+          <span className="mono">STEP 01 / FILE</span>
+          <h2>选择文件</h2>
+          <label className={'kb-dropzone' + (file ? ' done' : '')}>
+            <input type="file" onChange={onPickFile} disabled={uploading} hidden />
+            {uploading ? (
+              <>
+                <UploadCloud aria-hidden="true" />
+                <strong>正在上传…</strong>
+              </>
+            ) : file ? (
+              <>
+                <Check aria-hidden="true" />
+                <strong>{file.original_name}</strong>
+                <span className="kb-meta">{formatFileSize(file.file_size)} · 已保存</span>
+              </>
             ) : (
-              <div>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="搜索课程..."
-                    value={courseSearch}
-                    onChange={(e) => setCourseSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-                  />
-                </div>
-                {courses.length > 0 && (
-                  <div className="mt-1 border border-gray-200 rounded-lg max-h-40 overflow-y-auto">
-                    {courses.slice(0, 10).map((c: Record<string, unknown>) => (
-                      <button
-                        key={c.id as number}
-                        onClick={() => {
-                          setSelectedCourse(c.id as number);
-                          setSelectedCourseName(c.name as string);
-                          setCourseSearch('');
-                        }}
-                        className="w-full text-left px-3 py-2 text-sm hover:bg-indigo-50 transition-colors"
-                      >
-                        {c.name as string}
-                        <span className="text-xs text-gray-400 ml-2">{(c as Record<string, unknown>).code as string}</span>
-                      </button>
-                    ))}
-                  </div>
+              <>
+                <FileUp aria-hidden="true" />
+                <strong>点击选择文件</strong>
+                <span className="kb-meta">单个文件；大小限制由后端 MAX_UPLOAD_SIZE 决定</span>
+              </>
+            )}
+          </label>
+          {fileError ? <ErrorNote message={fileError} /> : null}
+          <p className="kb-note">文件保存在后端上传目录，资料记录只引用路径；不会提交到第三方服务。</p>
+        </section>
+
+        <form className="kb-panel kb-form" onSubmit={onSubmit}>
+          <span className="mono">STEP 02 / METADATA</span>
+          <h2>资料信息</h2>
+          {error ? <ErrorNote message={error} /> : null}
+          <div className="kb-field">
+            <label htmlFor="course-search">课程（必填）</label>
+            <div className="kb-searchline">
+              <Search aria-hidden="true" />
+              <input
+                id="course-search"
+                value={course ? course.name : courseQuery}
+                onChange={(event) => {
+                  setCourse(null);
+                  setCourseQuery(event.target.value);
+                }}
+                placeholder="搜索课程名或课程代码"
+                autoComplete="off"
+              />
+            </div>
+            {course ? (
+              <div className="kb-selected">
+                <BookOpen aria-hidden="true" />
+                <span>{course.name}{course.course_code ? ' · ' + course.course_code : ''}</span>
+                <button type="button" className="d-mini" onClick={() => { setCourse(null); setCourseQuery(''); }}>更换</button>
+              </div>
+            ) : null}
+            {!course && courseQuery.trim() ? (
+              <div className="kb-suggest">
+                {courseLoading ? (
+                  <p className="kb-meta">正在搜索课程…</p>
+                ) : courses.length === 0 ? (
+                  <p className="kb-meta">没有匹配课程。课程需要先由管理员建立，不能在这里新建。</p>
+                ) : (
+                  courses.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setCourse(item);
+                        setCourseQuery(item.name);
+                        setCourses([]);
+                      }}
+                    >
+                      <strong>{item.name}</strong>
+                      <span>{item.course_code || '无课程代码'} · {item.teacher || '教师未标注'}</span>
+                    </button>
+                  ))
                 )}
               </div>
-            )}
+            ) : null}
           </div>
-
-          {/* Year & Semester */}
-          <div className="grid grid-cols-2 gap-4">
-            <Input
-              label="年份"
-              type="number"
-              value={year}
-              onChange={(e) => setYear(e.target.value)}
-              placeholder="2026"
-            />
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">学期</label>
-              <select
-                value={semester}
-                onChange={(e) => setSemester(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-              >
-                <option value="1">第一学期</option>
-                <option value="2">第二学期</option>
-                <option value="3">第三学期（暑期）</option>
+          <div className="kb-field">
+            <label htmlFor="title">标题（必填）</label>
+            <input id="title" className="kb-input" value={form.title} onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))} />
+          </div>
+          <div className="kb-grid-2">
+            <div className="kb-field">
+              <label htmlFor="type">类型（必填）</label>
+              <select id="type" className="kb-select" value={form.resource_type} onChange={(event) => setForm((prev) => ({ ...prev, resource_type: event.target.value }))}>
+                {RESOURCE_TYPES.map((item) => (
+                  <option key={item.value} value={item.value}>{item.label}</option>
+                ))}
               </select>
             </div>
+            <div className="kb-field">
+              <label htmlFor="year">年份</label>
+              <input id="year" className="kb-input" type="number" value={form.year} onChange={(event) => setForm((prev) => ({ ...prev, year: event.target.value }))} />
+            </div>
           </div>
-
-          <Input
-            label="页数（可选）"
-            type="number"
-            value={pageCount}
-            onChange={(e) => setPageCount(e.target.value)}
-            placeholder="如 100"
-          />
-
-          <Button
-            className="w-full"
-            size="lg"
-            onClick={handleSubmit}
-            isLoading={isSubmitting}
-          >
-            上传资料
-          </Button>
-        </div>
-      </Card>
+          <div className="kb-grid-2">
+            <div className="kb-field">
+              <label htmlFor="semester">学期</label>
+              <select id="semester" className="kb-select" value={form.semester_season} onChange={(event) => setForm((prev) => ({ ...prev, semester_season: event.target.value }))}>
+                <option value="">未标注</option>
+                <option value="spring">春季学期</option>
+                <option value="autumn">秋季学期</option>
+                <option value="summer">暑期</option>
+              </select>
+            </div>
+            <div className="kb-field">
+              <label htmlFor="pages">页数</label>
+              <input id="pages" className="kb-input" type="number" min="1" value={form.page_count} onChange={(event) => setForm((prev) => ({ ...prev, page_count: event.target.value }))} />
+            </div>
+          </div>
+          <div className="kb-field">
+            <label htmlFor="description">描述</label>
+            <textarea id="description" className="kb-textarea" value={form.description} onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))} placeholder="说明这份资料包含哪些章节、适合哪次考试。不要填写个人隐私。" />
+          </div>
+          <button type="submit" className="d-btn" disabled={pending || !file || !course}>
+            <UploadCloud aria-hidden="true" />
+            {pending ? '正在发布…' : '发布资料'}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

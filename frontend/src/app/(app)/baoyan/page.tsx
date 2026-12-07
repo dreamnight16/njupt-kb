@@ -1,239 +1,204 @@
 'use client';
 
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import {
-  GraduationCap,
-  BookOpen,
-  Bot,
-  School,
-  Star,
-  MapPin,
-  Calendar,
-  Award,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, ExternalLink, GraduationCap } from 'lucide-react';
 import api from '@/lib/api';
-import { formatDate } from '@/lib/utils';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { StarRating } from '@/components/ui/StarRating';
+import type { BaoyanExperience, BaoyanPolicy, Paginated } from '@/types';
+import { formatDate } from '@/lib/format';
+import { EmptyState, ErrorNote, Loading, Pager } from '@/components/kb/parts';
 
-type TabKey = 'policies' | 'experiences' | 'ai-plan';
+type Tab = 'policies' | 'experiences';
+
+function Value({ value }: { value: unknown }) {
+  if (value === null || value === undefined || value === '') return <span className="kb-meta">未标注</span>;
+  if (Array.isArray(value)) return <>{value.map((item) => String(item)).join('、')}</>;
+  if (typeof value === 'object') {
+    return (
+      <dl className="kb-mini-facts">
+        {Object.entries(value as Record<string, unknown>).map(([key, item]) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd>{typeof item === 'object' ? JSON.stringify(item) : String(item)}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+  return <>{String(value)}</>;
+}
 
 export default function BaoyanPage() {
-  const [activeTab, setActiveTab] = useState<TabKey>('policies');
-  const [selectedCollegeId, setSelectedCollegeId] = useState<number | null>(null);
+  const [tab, setTab] = useState<Tab>('policies');
+  const [policies, setPolicies] = useState<BaoyanPolicy[]>([]);
+  const [experiences, setExperiences] = useState<Paginated<BaoyanExperience> | null>(null);
+  const [year, setYear] = useState('');
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const { data: colleges } = useQuery({
-    queryKey: ['colleges'],
-    queryFn: () => api.get('/colleges').then((r) => r.data),
-  });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'experiences') setTab('experiences');
+  }, []);
 
-  const { data: policiesData, isLoading: policiesLoading } = useQuery({
-    queryKey: ['baoyan-policies', selectedCollegeId],
-    queryFn: () => {
-      const params = new URLSearchParams();
-      params.set('year', '2026');
-      if (selectedCollegeId) params.set('college_id', String(selectedCollegeId));
-      return api.get(`/baoyan/policies?${params.toString()}`).then((r) => r.data);
-    },
-    enabled: activeTab === 'policies',
-  });
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError('');
+      try {
+        if (tab === 'policies') {
+          const response = await api.get('/baoyan/policies');
+          if (!cancelled) setPolicies(Array.isArray(response.data) ? response.data : []);
+        } else {
+          const response = await api.get('/baoyan/experiences', { params: { page, page_size: 10 } });
+          if (!cancelled) setExperiences(response.data);
+        }
+      } catch {
+        if (!cancelled) setError(tab === 'policies' ? '保研政策没有加载成功。' : '保研经验没有加载成功。');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, page, reloadKey]);
 
-  const { data: experiencesData, isLoading: expLoading } = useQuery({
-    queryKey: ['baoyan-experiences'],
-    queryFn: () => api.get('/baoyan/experiences').then((r) => r.data),
-    enabled: activeTab === 'experiences',
-  });
-
-  const collegeList = Array.isArray(colleges) ? colleges : [];
-  const policies = Array.isArray(policiesData?.items) ? policiesData.items : Array.isArray(policiesData) ? policiesData : [];
-  const experiences = Array.isArray(experiencesData?.items) ? experiencesData.items : Array.isArray(experiencesData) ? experiencesData : [];
-
-  const tabs: { key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { key: 'policies', label: '政策查询', icon: BookOpen },
-    { key: 'experiences', label: '经验库', icon: Star },
-    { key: 'ai-plan', label: 'AI路线规划', icon: Bot },
-  ];
+  const years = Array.from(new Set(policies.map((policy) => policy.year))).sort((a, b) => b - a);
+  const visiblePolicies = year ? policies.filter((policy) => String(policy.year) === year) : policies;
+  const items = experiences?.items ?? [];
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">保研中心</h1>
+    <div className="kb-page">
+      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
+      <header className="kb-pagehead">
+        <div>
+          <p className="kb-kicker">GRADUATE RECOMMENDATION / 保研</p>
+          <h1>保研政策与经验</h1>
+          <p className="kb-lede">
+            政策按学院与年份索引，字段以来源链接原文为准；经验由用户投稿，未核验的内容会明确标出。
+            这里不做 AI 预测，也不展示虚构的录取概率。
+          </p>
+        </div>
+        <aside className="kb-pagehead-aside">
+          <span className="mono">POLICY FIELDS / SOURCE LINKED</span>
+        </aside>
+      </header>
 
-      {/* Tabs */}
-      <div className="flex gap-1 bg-gray-100 rounded-xl p-1 w-fit">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-              activeTab === tab.key
-                ? 'bg-white text-indigo-600 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            <tab.icon className="w-4 h-4" />
-            {tab.label}
-          </button>
-        ))}
+      <div className="kb-tabs" role="tablist" aria-label="保研内容">
+        <button type="button" role="tab" aria-selected={tab === 'policies'} className={'kb-tab' + (tab === 'policies' ? ' on' : '')} onClick={() => { setTab('policies'); setError(''); }}>
+          政策
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'experiences'} className={'kb-tab' + (tab === 'experiences' ? ' on' : '')} onClick={() => { setTab('experiences'); setPage(1); setError(''); }}>
+          经验
+        </button>
       </div>
 
-      {/* Policy Tab */}
-      {activeTab === 'policies' && (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* College selector */}
-          <div className="lg:col-span-1">
-            <Card padding="sm">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">选择学院</h3>
-              <div className="space-y-0.5 max-h-96 overflow-y-auto">
-                <button
-                  onClick={() => setSelectedCollegeId(null)}
-                  className={`w-full text-left px-2 py-1.5 text-sm rounded-md transition-colors ${
-                    !selectedCollegeId ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  全部学院
-                </button>
-                {collegeList.map((c: Record<string, unknown>) => (
-                  <button
-                    key={c.id as number}
-                    onClick={() => setSelectedCollegeId(c.id as number)}
-                    className={`w-full text-left px-2 py-1.5 text-sm rounded-md transition-colors ${
-                      selectedCollegeId === c.id ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-600 hover:bg-gray-50'
-                    }`}
-                  >
-                    {c.name as string}
-                  </button>
+      {error ? <ErrorNote message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : null}
+      {loading ? <Loading label={tab === 'policies' ? '正在读取政策…' : '正在读取经验…'} /> : null}
+
+      {!loading && tab === 'policies' ? (
+        <>
+          <div className="kb-toolbar">
+            <label className="kb-select">
+              <GraduationCap aria-hidden="true" />
+              <select value={year} onChange={(event) => setYear(event.target.value)} aria-label="按年份筛选">
+                <option value="">全部年份</option>
+                {years.map((value) => (
+                  <option key={value} value={value}>{value} 年</option>
                 ))}
-              </div>
-            </Card>
+              </select>
+            </label>
+            <span className="kb-meta">{visiblePolicies.length} 条政策</span>
           </div>
-
-          {/* Policy cards */}
-          <div className="lg:col-span-3 space-y-4">
-            {policiesLoading ? (
-              <SkeletonList count={3} />
-            ) : policies.length === 0 ? (
-              <EmptyState icon={BookOpen} title="暂无政策信息" description="未找到相关学院的保研政策" />
-            ) : (
-              policies.map((p: Record<string, unknown>, i: number) => (
-                <Card key={i}>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900">
-                        {p.college_name as string}
-                      </h3>
-                      <p className="text-sm text-gray-500">
-                        {p.year as string} 年保研政策
-                      </p>
-                    </div>
-                    {p.quota ? <Badge color="purple">名额: {String(p.quota)}</Badge> : null}
-                  </div>
-                  {p.requirements ? (
-                    <div className="mt-4 p-4 bg-gray-50 rounded-xl">
-                      <h4 className="text-sm font-semibold text-gray-700 mb-2">推免条件</h4>
-                      <p className="text-sm text-gray-600 leading-relaxed">{String(p.requirements)}</p>
-                    </div>
-                  ) : null}
-                  {p.timeline ? (
-                    <div className="mt-3 flex items-center gap-2 text-sm text-gray-500">
-                      <Calendar className="w-4 h-4" />
-                      <span>{String(p.timeline)}</span>
-                    </div>
-                  ) : null}
-                </Card>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Experiences Tab */}
-      {activeTab === 'experiences' && (
-        <div>
-          {expLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
-            </div>
-          ) : experiences.length === 0 ? (
-            <EmptyState icon={Star} title="暂无经验分享" description="还没有学长学姐分享保研经验" />
+          {visiblePolicies.length === 0 ? (
+            <EmptyState
+              title="还没有保研政策"
+              description="数据库中没有对应年份的政策记录。政策内容需由有来源链接的投稿建立，页面不会生成占位条款。"
+            />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {experiences.map((exp: Record<string, unknown>, i: number) => (
-                <Card key={i} hover>
-                  <div className="flex items-center gap-2 mb-3">
-                    <GraduationCap className="w-5 h-5 text-purple-600" />
-                    <h3 className="text-sm font-semibold text-gray-900 line-clamp-1">
-                      {exp.target_university as string}
-                    </h3>
+            <div className="kb-cards kb-cards-2">
+              {visiblePolicies.map((policy) => (
+                <article key={policy.id} className="kb-card">
+                  <div className="kb-card-top">
+                    <span className="kb-pill">{policy.year} 年</span>
+                    <span className="mono">{policy.is_verified ? 'VERIFIED' : 'UNVERIFIED'}</span>
                   </div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-500">GPA</span>
-                      <span className="font-medium text-gray-900">{exp.gpa as string}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-500">结果</span>
-                      <Badge color={(exp.offer_result as string) === '录取' ? 'green' : 'red'}>
-                        {exp.offer_result as string}
-                      </Badge>
-                    </div>
-                  </div>
-                  {exp.tags ? (
-                    <div className="flex flex-wrap gap-1 mt-3">
-                      {String(exp.tags).split(',').map((tag: string, j: number) => (
-                        <Badge key={j} color="gray">{tag.trim()}</Badge>
-                      ))}
-                    </div>
+                  <h2>{policy.total_quota ? '总名额 ' + policy.total_quota : '名额未标注'}</h2>
+                  <dl className="kb-facts">
+                    <div><dt>GPA 下限</dt><dd><Value value={policy.gpa_min} /></dd></div>
+                    <div><dt>排名要求</dt><dd><Value value={policy.gpa_rank_requirement} /></dd></div>
+                    <div><dt>综合公式</dt><dd><Value value={policy.comprehensive_formula} /></dd></div>
+                    <div><dt>常规 / 专项</dt><dd>{policy.regular_quota ?? '—'} / {policy.special_quota ?? '—'}</dd></div>
+                  </dl>
+                  {policy.timeline ? (
+                    <details className="kb-details">
+                      <summary>时间线</summary>
+                      <Value value={policy.timeline} />
+                    </details>
                   ) : null}
-                  <div className="flex items-center gap-1 mt-3 text-xs text-gray-400">
-                    <MapPin className="w-3 h-3" />
-                    <span>{exp.target_university as string}</span>
-                    <span className="mx-1">|</span>
-                    <span>{formatDate(exp.created_at as string)}</span>
-                  </div>
-                </Card>
+                  <p className="kb-meta">来源类型：{policy.source_type || '未标注'} · 收录于 {formatDate(policy.created_at)}</p>
+                  {policy.source_url ? (
+                    <a href={policy.source_url} target="_blank" rel="noreferrer" className="d-mini">
+                      查看来源原文 <ExternalLink aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="kb-meta">没有来源链接，请谨慎引用。</span>
+                  )}
+                </article>
               ))}
             </div>
           )}
-        </div>
-      )}
+        </>
+      ) : null}
 
-      {/* AI Plan Tab */}
-      {activeTab === 'ai-plan' && (
-        <Card>
-          <div className="flex items-center gap-2 mb-4">
-            <Bot className="w-5 h-5 text-indigo-600" />
-            <h2 className="text-base font-semibold text-gray-900">AI路线规划</h2>
-          </div>
-          <p className="text-sm text-gray-500 mb-4">
-            输入你的基本信息，AI将为你规划个性化保研路线
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-            <Input label="年级" placeholder="如：大一、大二、大三" />
-            <Input label="专业" placeholder="如：电子信息工程" />
-            <Input label="目标院校" placeholder="如：清华大学" />
-          </div>
-          <Button variant="primary">生成规划</Button>
-          <div className="mt-6 p-6 bg-purple-50 rounded-xl text-center">
-            <Bot className="w-10 h-10 text-purple-400 mx-auto mb-3" />
-            <p className="text-sm text-purple-700 font-medium">AI规划结果将在这里显示</p>
-            <p className="text-xs text-purple-500 mt-1">点击"生成规划"获取个性化建议</p>
-          </div>
-        </Card>
-      )}
-    </div>
-  );
-}
-
-function SkeletonList({ count = 3 }: { count?: number }) {
-  return (
-    <div className="space-y-4">
-      {Array.from({ length: count }).map((_, i) => <SkeletonCard key={i} />)}
+      {!loading && tab === 'experiences' ? (
+        <>
+          {items.length === 0 ? (
+            <EmptyState
+              title="还没有保研经验"
+              description="经验投稿为空。页面不会用模板文章填充，欢迎从真实经历开始。"
+            />
+          ) : (
+            <div className="kb-articles">
+              {items.map((experience) => (
+                <article key={experience.id} className="kb-article kb-article-list">
+                  <div className="kb-card-top">
+                    <span className="kb-pill">{experience.year}</span>
+                    <span className="mono">{experience.offer_result || '结果未标注'}</span>
+                  </div>
+                  <h2>{experience.target_university} · {experience.target_major || '专业未标注'}</h2>
+                  <p className="kb-meta">
+                    {experience.target_college || '学院未标注'} · GPA {experience.gpa ?? '未标注'} · 排名 {experience.gpa_rank || '未标注'}
+                  </p>
+                  <p>{experience.advice || experience.summer_camp_experience || '作者没有留下公开建议。'}</p>
+                  {experience.pre_interview_experience ? (
+                    <details className="kb-details">
+                      <summary>预推免经历</summary>
+                      <p>{experience.pre_interview_experience}</p>
+                    </details>
+                  ) : null}
+                  {experience.interview_questions ? (
+                    <details className="kb-details">
+                      <summary>面试问题</summary>
+                      <Value value={experience.interview_questions} />
+                    </details>
+                  ) : null}
+                  <div className="kb-meta-line">
+                    <span>{experience.helpful_count} 人觉得有帮助</span>
+                    <span>{experience.view_count} 次浏览</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+          <Pager page={experiences?.page ?? 1} pages={experiences?.pages ?? 1} onChange={setPage} />
+        </>
+      ) : null}
     </div>
   );
 }

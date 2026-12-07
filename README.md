@@ -6,6 +6,10 @@ A fork of [2552555/njupt-kb](https://github.com/2552555/njupt-kb), a campus know
 
 Maintained by [dreamnight16](https://github.com/dreamnight16). The upstream boundary, license status and the exact list of files changed in this fork are in [docs/UPSTREAM.md](docs/UPSTREAM.md).
 
+![njupt-kb home page, running locally](docs/screenshots/desktop-home.png)
+
+*Home page from the local build: archive totals are read from the API; there are no mock counters.*
+
 ## Why this fork
 
 Upstream is a v1.0 snapshot. Its frontend and backend disagreed on the login contract (the frontend sent multipart `username`, the backend accepted JSON `email` and returned `token`, while the frontend read `access_token`), the AI page answered from hard-coded presets without calling the API, and no automated tests covered either path. This fork fixes the contract, replaces the fake AI answers with bounded local retrieval, and adds tests for the API and permission boundaries.
@@ -22,11 +26,38 @@ Upstream is a v1.0 snapshot. Its frontend and backend disagreed on the login con
 - The backend refuses to start when `SECRET_KEY` is missing or still a known development placeholder; CORS defaults to explicit localhost origins, and a wildcard origin is rejected.
 - 40 pytest tests cover the login contract, JWT rejection paths, password hashing/upgrade, login rate limiting, resource ownership/admin permissions, download accounting, and AI retrieval/saving.
 
+## Interface
+
+The frontend follows DNDL 2.0. The vendored assets under `frontend/public/dndl/` (CSS, JS, tokens, fonts) are loaded unchanged; `[data-product="njupt-kb"]` selects the product context and `frontend/src/kb.css` defines this product's composition. The domain-object to surface mapping and the token roles are in [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md).
+
+All screenshots below were captured from the running build with synthetic seed data at 1440x900 and 390x844.
+
+![Resource list with type filters](docs/screenshots/desktop-resources.png)
+
+*Resource directory: type chips, search, sort and pagination are backed by the API.*
+
+![Resource detail with metadata and comments](docs/screenshots/desktop-resource-detail.png)
+
+*Resource detail: metadata plate, download/favorite/comment actions, and the uploader's own delete control.*
+
+![Empty search result](docs/screenshots/desktop-empty-search.png)
+
+*Empty search: the page reports that nothing matched and offers upload instead of inventing results.*
+
+![Login failure with localized error](docs/screenshots/desktop-login-failure.png)
+
+*Login failure: the backend's invalid-credentials response stays on the form and is shown in Chinese.*
+
+![Mobile home page](docs/screenshots/mobile-home.png)
+
+*Mobile home at 390x844: the rail becomes a bottom navigation bar.*
+
 ## Layout
 
 - `backend/` FastAPI application, SQLAlchemy models, pytest suite.
 - `frontend/` Next.js 16 application (React 19, Zustand, axios).
 - `docs/UPSTREAM.md` upstream attribution and change boundary.
+- `docs/DNDL-OBJECTS.md` object-to-surface mapping and DNDL token roles.
 
 ## Backend
 
@@ -56,6 +87,13 @@ npm run dev
 ```
 
 The UI runs at `http://localhost:3000` and rewrites `/api/*` to `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`).
+
+The production build includes the TypeScript check and must pass before a release. It was verified on Next.js 16.2.12 with 15/15 static pages and exit 0.
+
+```powershell
+npm run build
+```
+
 
 ## Tests
 
