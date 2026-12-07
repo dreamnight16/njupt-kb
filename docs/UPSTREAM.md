@@ -31,7 +31,7 @@ As of 2026-12-06 there is no `LICENSE` file at the root of `2552555/njupt-kb`, a
 
 ## Files changed in this fork
 
-Baseline commit: `ea181ab`. The feature commit is `2e8101a` ("fix: align login contract and replace AI stub"); the branch tip also contains a documentation commit.
+Baseline commit: `ea181ab`. The branch contains the contract/AI commit `2e8101a` ("fix: align login contract and replace AI stub"), the authentication hardening commit `84c163a` ("fix: harden authentication defaults"), and a documentation commit that records this boundary.
 
 Compared with `ea181ab`, `ea181ab..2e8101a` changes:
 
@@ -54,13 +54,30 @@ docs/UPSTREAM.md                        this document
 
 `git diff --stat ea181ab..2e8101a` reports 17 files changed, 1211 insertions(+), 134 deletions(-). The three backend source files account for 179 changed lines; most of the rest is tests (568 lines), documentation (310 lines) and the frontend contract/UI edits (204 lines).
 
-Everything else under `backend/` and `frontend/` is inherited from `ea181ab`. In particular, the data models, the other API routers, `backend/.env`, `backend/.env.production`, and the remaining frontend pages were not rewritten.
+### Authentication hardening commit `84c163a`
+
+`git diff --stat e8701ac..84c163a` reports 11 files changed, 530 insertions(+), 53 deletions(-):
+
+```
+backend/app/core/security.py            salted scrypt, legacy SHA-256 verification, rehash decision
+backend/app/api/auth.py                 login failure limiter and legacy-hash upgrade on success
+backend/app/config.py                   no default SECRET_KEY, explicit CORS defaults, startup validation
+backend/app/main.py                     validates security settings before creating tables
+backend/.env                            removed from tracking (contained placeholders only)
+backend/.env.example                    tracked template; SECRET_KEY intentionally empty
+backend/tests/test_auth_hardening.py    hashing, upgrade, limiter, SECRET_KEY and CORS tests
+README.md, README.zh-CN.md, README.zh-Hant.md, README.ja.md
+```
+
+The hardening uses only the Python standard library (`hashlib.scrypt`, `hmac`, `secrets`); no new runtime dependency was added. The full backend suite reports 40 passed.
+
+Everything else under `backend/` and `frontend/` is inherited from `ea181ab`. In particular, the data models, the other API routers, the root `.env.production`, and the remaining frontend pages were not rewritten. `backend/.env` was inherited but is removed by `84c163a`.
 
 ## Protecting the boundary
 
 - All work is in local commits on `feat/contract-tests`, based on `ea181ab`. No history was rewritten, no force push was made, and no release, deployment or paid API call was performed.
 - Upstream branches are not deleted or modified.
-- `backend/.env` and `.env.production` are tracked upstream files. They contain development placeholders, no campus credentials and no private data. They must be replaced or untracked before any real deployment.
+- `backend/.env` is no longer tracked; it was removed in `84c163a`. Use the tracked `backend/.env.example` and set a random `SECRET_KEY` locally. The root `.env.production` is still an inherited tracked template and contains placeholders only; it has no campus credentials or private data and must be replaced before any real deployment.
 - If this fork is synced with later upstream work, merge or rebase onto the upstream branch and re-check the files above instead of overwriting them.
 
 ## Verification commands
@@ -71,4 +88,6 @@ git remote -v
 git log --oneline --decorate -8
 git diff --stat ea181ab..HEAD
 git diff ea181ab..HEAD -- backend/app/core/security.py frontend/src/stores/authStore.ts
+cd backend
+python -m pytest --disable-warnings
 ```
