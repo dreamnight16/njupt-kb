@@ -17,7 +17,10 @@
 - 資源修改/刪除僅限上傳者或管理員。下載扣除 2 積分並向上傳者獎勵 1 積分；積分不足回傳 400。
 - `/api/ai/chat` 在生效中的資源與保研經驗上做本地關鍵字檢索，回傳命中的來源，標記 `model_used="local-keyword-retrieval"`，不聲稱生成答案，也不呼叫外部模型 API。
 - Next.js 前端使用 JSON 登入契約，只顯示伺服器提供的個人資料欄位；已移除偽造的活動熱力圖與等級/評分數值。
-- 27 個 pytest 測試涵蓋登入契約、JWT 拒絕路徑、資源歸屬/管理員權限、下載積分與 AI 檢索/儲存。
+- 憑證使用帶鹽 scrypt（n=2^14, r=8, p=1）雜湊，參數與鹽寫入雜湊字串；相容舊的無鹽 SHA-256 雜湊，並在登入成功後自動升級。
+- 登入在每個後端程序內按客戶端 IP + 電子郵件限制 15 分鐘內 5 次失敗，超過後回傳 429 並帶 `Retry-After`。
+- `SECRET_KEY` 缺失或仍為已知開發佔位符時後端拒絕啟動；CORS 預設只允許明確的 localhost 來源，並拒絕通配來源。
+- 40 個 pytest 測試涵蓋登入契約、JWT 拒絕路徑、憑證雜湊/升級、登入限流、資源歸屬/管理員權限、下載積分與 AI 檢索/儲存。
 
 ## 目錄
 
@@ -34,10 +37,13 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt -r requirements-dev.txt
+Copy-Item .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-API 監聽 `http://localhost:8000`，OpenAPI 文件在 `/docs`，健康檢查在 `/api/health`。預設資料庫由 `backend/.env` 中的 `DATABASE_URL` 指定為 SQLite 檔案。啟動時以 `create_all` 建表，沒有遷移檔案。
+啟動前將 `.env.example` 複製為 `.env`，並把 `SECRET_KEY` 設為隨機值，例如 `python -c "import secrets; print(secrets.token_urlsafe(32))"` 的輸出。留空或使用已知佔位符時服務會拒絕啟動。
+
+API 監聽 `http://localhost:8000`，OpenAPI 文件在 `/docs`，健康檢查在 `/api/health`。資料庫預設使用 `backend/.env` 中 `DATABASE_URL` 指定的 SQLite 檔案。啟動時以 `create_all` 建表，沒有遷移檔案。
 
 ## 前端
 
@@ -58,7 +64,7 @@ cd backend
 python -m pytest
 ```
 
-目前預期結果：`27 passed`。測試使用暫存 SQLite 資料庫，不使用校園帳號或私有資料。
+目前預期結果：`40 passed`。測試使用暫存 SQLite 資料庫，不使用校園帳號或私有資料。
 
 ## 使用
 
@@ -72,7 +78,9 @@ python -m pytest
 - 沒有 CI 設定。測試與建置僅在 Windows 本地執行。
 - 檢索是標題/描述/目標院校/專業/建議上的子字串比對，不是語意檢索，也不生成文章。
 - 沒有校園 SSO，也沒有電子郵件驗證；註冊只檢查郵件網域與密碼長度。
-- `backend/.env` 與 `.env.production` 繼承自上游且仍被追蹤。不要寫入真實密鑰；任何部署前都要替換開發用 `SECRET_KEY`。
+- `backend/.env` 不再被追蹤；從 `.env.example` 複製並產生密鑰。`.env.production` 仍是繼承的佔位模板。沒有非佔位 `SECRET_KEY` 時啟動失敗。
+- 登入限流是程序內且按 worker 獨立，重啟即清空；多 worker/多實例不共享失敗計數。限流鍵為 `request.client.host` + 電子郵件，若反向代理後的真實客戶端位址有意義，需要正確轉發。
+- 舊雜湊只會在帳號成功登入時升級；不活躍帳號會保留舊雜湊直到下次登入。
 - 本 fork 未部署，也未做發布驗證。
 
 ## 授權

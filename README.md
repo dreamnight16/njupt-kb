@@ -1,6 +1,6 @@
 # njupt-kb
 
-English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
 
 A fork of [2552555/njupt-kb](https://github.com/2552555/njupt-kb), a campus knowledge base for Nanjing University of Posts and Telecommunications (NJUPT). Students share course resources, publish Baoyan (graduate recommendation) experience posts, and search existing material.
 
@@ -17,7 +17,10 @@ Upstream is a v1.0 snapshot. Its frontend and backend disagreed on the login con
 - Resource update/delete is limited to the uploader or an admin. Downloads cost 2 points and award 1 point to the uploader; downloads are rejected with 400 when points are insufficient.
 - `/api/ai/chat` performs local keyword retrieval over active resources and Baoyan experiences, returns matched sources, reports `model_used="local-keyword-retrieval"`, and never claims to generate an answer. No external model API is called.
 - Next.js frontend uses the JSON login contract and shows only server-provided profile fields; the fabricated activity heatmap and level/rating values were removed.
-- 27 pytest tests cover the login contract, JWT rejection paths, resource ownership/admin permissions, download accounting, and AI retrieval/saving.
+- Passwords use salted scrypt (n=2^14, r=8, p=1); parameters and salt are stored in the hash string, and legacy unsalted SHA-256 hashes are verified once and upgraded on successful login.
+- Login allows 5 failed attempts per 15 minutes per client IP + email in each backend process, then returns 429 with `Retry-After`.
+- The backend refuses to start when `SECRET_KEY` is missing or still a known development placeholder; CORS defaults to explicit localhost origins, and a wildcard origin is rejected.
+- 40 pytest tests cover the login contract, JWT rejection paths, password hashing/upgrade, login rate limiting, resource ownership/admin permissions, download accounting, and AI retrieval/saving.
 
 ## Layout
 
@@ -34,10 +37,13 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt -r requirements-dev.txt
+Copy-Item .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-The API listens on `http://localhost:8000`; OpenAPI docs are at `/docs` and a health check at `/api/health`. By default the database is the SQLite file configured by `DATABASE_URL` in `backend/.env`. Tables are created on startup; there are no migration files.
+Set `SECRET_KEY` in the new `.env` to a random value, for example the output of `python -c "import secrets; print(secrets.token_urlsafe(32))"`. The server refuses to start while it is empty or a known placeholder.
+
+The API listens on `http://localhost:8000`; OpenAPI docs are at `/docs` and a health check at `/api/health`. The database defaults to the SQLite file configured by `DATABASE_URL` in `backend/.env`. Tables are created on startup; there are no migration files.
 
 ## Frontend
 
@@ -58,7 +64,7 @@ cd backend
 python -m pytest
 ```
 
-Expected current result: `27 passed`. The suite uses a temporary SQLite database and never touches campus accounts or private data.
+Expected current result: `40 passed`. The suite uses a temporary SQLite database and never touches campus accounts or private data.
 
 ## Usage
 
@@ -72,7 +78,9 @@ Expected current result: `27 passed`. The suite uses a temporary SQLite database
 - No CI configuration. Tests and builds were run locally on Windows.
 - Retrieval is substring matching over title/description/target university/major/advice. It is not semantic search and does not generate prose.
 - No campus SSO and no email verification; registration only checks the domain and password length.
-- `backend/.env` and `.env.production` are inherited from upstream and remain tracked. Do not put real secrets there; replace the development `SECRET_KEY` before any deployment.
+- `backend/.env` is not tracked; copy `.env.example` to `.env` and generate a secret. `.env.production` remains an inherited template with placeholders. Startup fails without a non-placeholder `SECRET_KEY`.
+- Login rate limiting is per backend process and resets on restart; multiple workers or instances do not share the failure table. It keys on `request.client.host` + email, so a reverse proxy must forward the real client address if that distinction matters.
+- Legacy password hashes are only upgraded when the account logs in successfully; inactive accounts keep the old hash until then.
 - This fork was not deployed or release-tested.
 
 ## License

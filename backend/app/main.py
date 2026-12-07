@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.config import settings
+from app.config import settings, validate_security_settings
 from app.database import engine, Base
 
 # Import all models to ensure they are registered with Base
@@ -13,6 +13,7 @@ from app.models import *  # noqa: F401,F403
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    validate_security_settings()
     # Create all tables on startup
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

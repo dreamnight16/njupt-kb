@@ -17,7 +17,10 @@
 - 资源修改/删除仅限上传者或管理员。下载扣除 2 积分并向上传者奖励 1 积分；积分不足返回 400。
 - `/api/ai/chat` 在生效中的资源和保研经验上做本地关键词检索，返回命中的来源，标记 `model_used="local-keyword-retrieval"`，不声称生成答案，也不调用外部模型 API。
 - Next.js 前端使用 JSON 登录契约，只展示服务端提供的个人资料字段；已移除伪造的活动热力图和等级/评分数值。
-- 27 个 pytest 测试覆盖登录契约、JWT 拒绝路径、资源归属/管理员权限、下载积分和 AI 检索/保存。
+- 凭据使用带盐 scrypt（n=2^14, r=8, p=1）哈希，参数与盐写入哈希字符串；兼容旧的无盐 SHA-256 哈希，并在登录成功后自动升级。
+- 登录在每个后端进程内按客户端 IP + 邮箱限制 15 分钟内 5 次失败，超过后返回 429 并带 `Retry-After`。
+- `SECRET_KEY` 缺失或仍为已知开发占位符时后端拒绝启动；CORS 默认只允许明确的 localhost 来源，且拒绝通配来源。
+- 40 个 pytest 测试覆盖登录契约、JWT 拒绝路径、凭据哈希/升级、登录限流、资源归属/管理员权限、下载积分和 AI 检索/保存。
 
 ## 目录
 
@@ -34,10 +37,13 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt -r requirements-dev.txt
+Copy-Item .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-API 监听 `http://localhost:8000`，OpenAPI 文档在 `/docs`，健康检查在 `/api/health`。默认数据库由 `backend/.env` 中的 `DATABASE_URL` 指定为 SQLite 文件。启动时通过 `create_all` 建表，没有迁移文件。
+启动前把 `.env.example` 复制为 `.env`，并将 `SECRET_KEY` 设为随机值，例如 `python -c "import secrets; print(secrets.token_urlsafe(32))"` 的输出。留空或使用已知占位符时服务会拒绝启动。
+
+API 监听 `http://localhost:8000`，OpenAPI 文档在 `/docs`，健康检查在 `/api/health`。数据库默认使用 `backend/.env` 中 `DATABASE_URL` 指定的 SQLite 文件。启动时通过 `create_all` 建表，没有迁移文件。
 
 ## 前端
 
@@ -58,7 +64,7 @@ cd backend
 python -m pytest
 ```
 
-当前预期结果：`27 passed`。测试使用临时 SQLite 数据库，不使用校园账号或私有数据。
+当前预期结果：`40 passed`。测试使用临时 SQLite 数据库，不使用校园账号或私有数据。
 
 ## 使用
 
@@ -72,7 +78,9 @@ python -m pytest
 - 没有 CI 配置。测试和构建仅在 Windows 本地运行。
 - 检索是标题/描述/目标院校/专业/建议上的子串匹配，不是语义检索，也不生成文章。
 - 没有校园 SSO，也没有邮箱验证；注册只检查邮箱域名和密码长度。
-- `backend/.env` 与 `.env.production` 继承自上游且仍被跟踪。不要写入真实密钥；任何部署前都要替换开发用 `SECRET_KEY`。
+- `backend/.env` 不再被跟踪；从 `.env.example` 复制并生成密钥。`.env.production` 仍是继承的占位模板。没有非占位 `SECRET_KEY` 时启动失败。
+- 登录限流是进程内且按 worker 独立，重启即清空；多 worker/多实例不共享失败计数。限流键为 `request.client.host` + 邮箱，若反向代理后的真实客户端地址有意义，需要正确转发。
+- 旧哈希只会在账号成功登录时升级；不活跃账号会保留旧哈希直到下次登录。
 - 本 fork 未部署，也未做发布验证。
 
 ## 许可证
