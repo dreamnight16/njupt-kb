@@ -1,13 +1,13 @@
-# DNDL 2.0 object map
+# DNDL 3.0 object map
 
-This document records how njupt-kb maps its domain objects to the DreamNight Design Language 2.0. It describes the UI that is in the repository, not an intended future design.
+This document records how njupt-kb maps its domain objects to the DreamNight Design Language 3.0 (Precision Paper). It describes the UI that is in the repository, not an intended future design.
 
 ## Boundary
 
-- DNDL 2.0 assets are vendored unchanged at `frontend/public/dndl/` (`css/dndl.css`, `js/dndl.js`, `tokens.json`, fonts). They are served from the frontend origin; no token value is copied or edited in this repository.
-- `frontend/src/app/layout.tsx` loads the stylesheet, sets `data-product="njupt-kb"` and `data-expression="expressive"`, and starts the DNDL script. `DndlBridge` calls `DNDL.init()` after navigation so links and controls are re-bound.
+- DNDL 3.0 assets are vendored unchanged at `frontend/public/vendor/dndl3/` (`tokens.css`, `dndl.css`, `js/dndl.js`, `assets/fonts`). They are served from the frontend origin; no token value is copied or edited in this repository.
+- `frontend/src/app/layout.tsx` loads `tokens.css` and `dndl.css`, sets `data-theme="paper"` and `data-density="compact"`, and starts the DNDL script. `DndlBridge` calls `DNDL.init()` after navigation so links and controls are re-bound.
 - Product composition lives in `frontend/src/kb.css`. Pages use semantic classes rather than a component runtime; shared primitives are in `frontend/src/components/kb/parts.tsx`.
-- The product uses the DNDL system dark roles: night background, cream ink, blue primary, coral secondary. The cream login panel is the explicit inverse surface (`background: var(--sys-ink); color: var(--sys-bg)`), not a second theme.
+- Paper is the default theme; the top-bar control switches to terminal through `data-theme` and `localStorage`. The dark data plate uses the inverse roles (`--d3-inverse-surface` / `--d3-inverse-ink`), not a second theme. Signal is reserved for state and action.
 
 ## Objects
 
@@ -29,19 +29,19 @@ This document records how njupt-kb maps its domain objects to the DreamNight Des
 
 ## Spatial composition
 
-- Desktop: fixed 76px rail, 58px top bar, 1480px page column. Content is an editorial sequence: kicker, large subject, lede, evidence, then directory or list. Lists become article + side metadata on detail pages.
+- Desktop: fixed 56px rail, 56px top bar, 1440px page container. Content is an editorial sequence: kicker, large subject, lede, evidence, then directory or list. Lists become article + side metadata on detail pages.
 - Mobile (at 390px): the rail becomes a five-item bottom bar, the top bar keeps one Chinese wordmark plus icon-only search/upload and the avatar. Grids collapse to one column; no horizontal scroll.
 - A page has one primary subject and at most one supporting plate. Metadata is set in the mono face and marked as evidence, not decoration.
 - Auth pages use a 1.1fr/0.9fr split: cream statement panel and dark member-access form. At 640px the panels stack.
 
 ## Token roles used
 
-- Shape: `--shape-cut` for plates/cards/asides, `--shape-petal` for search and form fields, `--shape-pill` for chips and tags. This keeps two shape families on one screen.
-- Type: `--type-jp` for Chinese display headings (the DNDL display face has no simplified-Chinese glyphs), `--type-body` for reading, `--type-ui` for controls, `--type-mono` for indices, counts and provenance.
-- Colour: `--sys-bg`, `--sys-surface`, `--sys-surface-2`, `--sys-ink`, `--sys-muted`, `--sys-line`, `--sys-line-strong`, `--sys-primary`, `--sys-secondary`, `--sys-on-primary`.
-- Material: flat surfaces, 2px ink edge (`--edge`), `--elev-1` / `--elev-2` shadows, no gradients, blur, glass or inner highlights.
-- Contrast (WCAG 2.1 formula, computed from token values): cream `#F6EEDB` on night `#0B0918` = 17.04:1; cream on surface `#171327` = 15.68:1; muted `#9690AA` on surface = 5.93:1; cream on primary `#4238FF` = 5.61:1. All exceed 4.5:1 for normal text.
-- Motion: 140-160ms background/colour transitions and one loading spinner; no entrance animation or parallax. `prefers-reduced-motion` is not explicitly handled yet (see limitations).
+- Shape: zero radius everywhere. The only circle is the 22px avatar mark; plates, buttons, fields and chips stay rectangular.
+- Type: `--d3-font-display` for Chinese display headings, `--d3-font-sans` for reading and controls, `--d3-font-narrow` for numerals, `--d3-font-mono` for indices, counts and provenance.
+- Colour: `--d3-canvas`, `--d3-surface`, `--d3-surface-raised`, `--d3-ink`, `--d3-ink-2`, `--d3-ink-3`, `--d3-line`, `--d3-line-strong`, `--d3-signal`, `--d3-inverse-surface`, `--d3-inverse-ink`.
+- Material: flat surfaces, 1px rules and 2px section rules; no gradients, blur, glass, inner highlights or elevation shadows in this product layer.
+- Contrast: the 1440/390 audits in Edge, Firefox and WebKit report zero contrast failures; status is never carried by colour alone.
+- Motion: `--d3-dur-2` and `--d3-ease-standard` for state changes; `js/dndl.js` disables movement under `prefers-reduced-motion`; no infinite loops.
 
 ## State coverage
 
@@ -65,10 +65,10 @@ cd frontend
 npm run build
 ```
 
-The build was run on Node.js 24.14.1 / Next.js 16.2.12 and reported 15/15 static pages with exit code 0. Runtime verification used Chromium (Edge) at 1440x900 and 390x844; the screenshot run reported zero console and page errors.
+The build was run on Node.js 24.14.1 / Next.js 16.2.12 and reported 15/15 static pages with exit code 0. Runtime verification used Edge, Firefox 157 and WebKit 26.4 at 1440x900 and 390x844 across paper and terminal; all 12 cross-browser combinations reported zero audit failures and zero console errors.
 
 ## Limitations
 
-- `prefers-reduced-motion` is not yet handled; the only continuous animation is the loading spinner.
 - The DNDL script is loaded globally, but only the primitives used by these pages were exercised. No separate visual regression suite exists.
-- The screenshots cover the main directory, detail, search-empty and login-failure paths. Upload, profile, Baoyan detail, Kaoyan and competition views were built and type-checked but are not in the screenshot set.
+- Cross-browser coverage uses Playwright's Firefox and WebKit builds, not real Safari, iOS or Android devices; a screen-reader pass is still unverified.
+- The screenshots cover the main directory, detail, search-empty and login-failure paths. Upload, profile, Baoyan detail, Kaoyan and competition views were built and type-checked but are not all in the screenshot set.

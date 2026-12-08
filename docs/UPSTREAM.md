@@ -31,7 +31,7 @@ As of 2026-12-06 there is no `LICENSE` file at the root of `2552555/njupt-kb`, a
 
 ## Files changed in this fork
 
-Baseline commit: `ea181ab`. The branch contains the contract/AI commit `2e8101a` ("fix: align login contract and replace AI stub"), the authentication hardening commit `84c163a` ("fix: harden authentication defaults"), documentation commits that record this boundary, and the DNDL 2.0 frontend migration described below.
+Baseline commit: `ea181ab`. The branch contains the contract/AI commit `2e8101a` ("fix: align login contract and replace AI stub"), the authentication hardening commit `84c163a` ("fix: harden authentication defaults"), documentation commits that record this boundary, and the DNDL frontend migrations described below (2.0 historical, 3.0 current).
 
 Compared with `ea181ab`, `ea181ab..2e8101a` changes:
 
@@ -72,7 +72,9 @@ README.md, README.zh-CN.md, README.zh-Hant.md, README.ja.md
 The hardening uses only the Python standard library (`hashlib.scrypt`, `hmac`, `secrets`); no new runtime dependency was added. The full backend suite reports 40 passed.
 
 
-### DNDL 2.0 frontend migration
+### DNDL 2.0 frontend migration (historical)
+
+> This section records the 2.0 migration commit. The current frontend uses DNDL 3.0 at `frontend/public/vendor/dndl3/`; see `docs/DNDL-OBJECTS.md` and `docs/DNDL-DECISIONS.md`.
 
 The DNDL migration commit is the commit that adds `docs/DNDL-OBJECTS.md`. It does not change backend behaviour or any upstream data model. It changes:
 
