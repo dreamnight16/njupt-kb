@@ -28,9 +28,9 @@
 
 ## 介面
 
-前端依 DNDL 2.0 組織。`frontend/public/dndl/` 下的 CSS、JS、token 與字型原樣載入，未改動 token 值；`[data-product="njupt-kb"]` 選擇產品脈絡，`frontend/src/kb.css` 定義本產品的頁面構圖。領域物件到介面位置的對應與 token 角色見 [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md)。
+前端依 DNDL 3.0（Precision Paper）組織。固定層 `frontend/public/vendor/dndl3/`（`tokens.css`、`dndl.css`、`js/dndl.js` 與 `assets/fonts/`）原樣複製自 dreamnight-design 提交 3c4937b（3.0.0-rc.1），未改動 token 值；`html[data-theme]` 與 `data-density` 選擇主題脈絡，`frontend/src/kb.css` 定義本產品的頁面構圖。領域物件到介面位置的對應見 [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md)，遷移偏離與環境限制見 [docs/DNDL-DECISIONS.md](docs/DNDL-DECISIONS.md)。
 
-以下截圖都來自本機實際執行的建置，使用合成種子資料，尺寸為 1440x900 與 390x844。
+以下截圖都來自本機實際執行的建置，使用合成種子資料，2026-12-08 拍攝，尺寸為 1440x900 與 390x844；未標註的為 paper 主題。
 
 ![帶類型篩選的資料列表](docs/screenshots/desktop-resources.png)
 
@@ -48,9 +48,13 @@
 
 *登入失敗：後端的憑證錯誤留在表單內，並以中文顯示。*
 
+![終端主題首頁](docs/screenshots/desktop-home-terminal.png)
+
+*同一建置的終端主題：固定層翻轉畫布與墨色，檔案牌仍是視覺錨點。*
+
 ![行動版首頁](docs/screenshots/mobile-home.png)
 
-*390x844 的行動版首頁：側欄變為底部導覽。*
+*390x844 的行動版首頁：rail 隱藏，8 個入口全部保留在可橫向捲動的頂欄。*
 
 ## 目錄
 
@@ -58,6 +62,7 @@
 - `frontend/` Next.js 16 應用（React 19、Zustand、axios）。
 - `docs/UPSTREAM.md` 上游歸屬與改動邊界。
 - `docs/DNDL-OBJECTS.md` 領域物件到介面的對應與 DNDL token 角色。
+- `docs/DNDL-DECISIONS.md` DNDL 3.0 遷移偏離、環境限制與審計證據。
 
 ## 後端
 

@@ -16,7 +16,7 @@ import {
 import api from '@/lib/api';
 import type { BaoyanPolicy, Competition, Resource } from '@/types';
 import { formatDate } from '@/lib/format';
-import { EmptyState, ErrorNote, ResourceRow, SectionHead } from '@/components/kb/parts';
+import { EmptyState, ErrorNote, ResourceRow } from '@/components/kb/parts';
 
 type Counts = { resources: number | null; policies: number | null; experiences: number | null; courses: number | null };
 
@@ -92,16 +92,16 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="kb-page">
+    <div className="d3-page">
       <section className="kb-hero">
-        <div className="kb-hero-main">
-          <p className="kb-kicker">南京邮电大学 · 学生资料索引</p>
-          <h1>
+        <div>
+          <p className="d3-kicker">南京邮电大学 · 学生资料索引</p>
+          <h1 className="d3-display kb-hero__title">
             资料有出处，
             <br />
             经验可检索。
           </h1>
-          <p className="kb-lede">
+          <p className="d3-lede d3-mt-4">
             课程试卷、保研政策、竞赛信息与转专业记录集中在这里。每条数据都带来源字段；
             没有记录时显示为空，不用随机内容补位。
           </p>
@@ -113,20 +113,22 @@ export default function HomePage() {
               placeholder="搜索课程、资料、保研经验…"
               aria-label="搜索知识库"
             />
-            <button type="submit">检索</button>
+            <button type="submit" className="d3-btn d3-btn--primary">
+              检索
+            </button>
           </form>
-          <div className="kb-note">
-            <span className="mono">INDEX STATUS</span>
-            <span>
-              {loading ? '正在读取实时总数…' : '统计来自资源、课程与政策接口的 total 字段。'}
-            </span>
+          <div className="kb-note d3-mt-3">
+            <span className="d3-mono">INDEX STATUS</span>
+            <span>{loading ? '正在读取实时总数…' : '统计来自资源、课程与政策接口的 total 字段。'}</span>
           </div>
         </div>
 
-        <aside className="kb-plate" aria-label="资料库索引">
-          <div className="kb-plate-head">
-            <span className="mono">ARCHIVE / NJUPT</span>
-            <span className="kb-plate-mark">知</span>
+        <aside className="d3-ink-field" aria-label="资料库索引">
+          <div className="d3-between">
+            <span className="d3-caption">ARCHIVE / NJUPT</span>
+            <span className="d3-rail__mark" aria-hidden="true">
+              知
+            </span>
           </div>
           <dl className="kb-stats">
             {stats.map((stat) => (
@@ -134,25 +136,31 @@ export default function HomePage() {
                 <dt>
                   <Link href={stat.href}>{stat.label}</Link>
                 </dt>
-                <dd>{stat.value === null ? '—' : stat.value}</dd>
+                <dd className="d3-num">{stat.value === null ? '—' : stat.value}</dd>
               </div>
             ))}
           </dl>
-          <div className="kb-plate-foot">
-            <span className="mono">SOURCE: API TOTAL</span>
-            <span className="mono">NO MOCK DATA</span>
+          <div className="d3-between d3-mt-4">
+            <span className="d3-caption">SOURCE: API TOTAL</span>
+            <span className="d3-caption">NO MOCK DATA</span>
           </div>
         </aside>
       </section>
 
-      {error ? <ErrorNote message={error} /> : null}
+      {error ? (
+        <div className="d3-mt-4">
+          <ErrorNote message={error} />
+        </div>
+      ) : null}
 
-      <section className="kb-section kb-band">
-        <div className="kb-section-head">
-          <span className="mono">DIRECTORY / 01—05</span>
-          <h2>按需求进入</h2>
-          <Link href="/search" className="d-mini">
-            全局搜索 <ArrowRight aria-hidden="true" />
+      <section className="kb-section">
+        <div className="d3-section-head">
+          <div className="d3-stack d3-stack--sm">
+            <span className="d3-caption">DIRECTORY / 01—05</span>
+            <h2 className="d3-section-title">按需求进入</h2>
+          </div>
+          <Link href="/search" className="d3-section-action">
+            全局搜索
           </Link>
         </div>
         <div className="kb-modules">
@@ -160,109 +168,121 @@ export default function HomePage() {
             const Icon = item.icon;
             return (
               <Link key={item.href} href={item.href} className="kb-module">
-                <span className="kb-module-index mono">{item.code}</span>
+                <span className="kb-module__index d3-mono">{item.code}</span>
                 <Icon aria-hidden="true" />
                 <strong>{item.label}</strong>
                 <span>{item.note}</span>
-                <ArrowUpRight aria-hidden="true" className="kb-module-arrow" />
+                <ArrowUpRight aria-hidden="true" className="kb-module__arrow" />
               </Link>
             );
           })}
         </div>
       </section>
 
-      <section className="kb-columns kb-section">
-        <div className="kb-panel">
-          <SectionHead
-            label="LATEST / RESOURCE"
-            title="最近上传"
-            action={
-              <Link href="/resources" className="d-mini">
-                全部资料 <ArrowRight aria-hidden="true" />
-              </Link>
-            }
-          />
-          {loading ? (
-            <p className="kb-empty-note">正在读取最近资料…</p>
-          ) : latest.length === 0 ? (
-            <EmptyState
-              title="还没有课程资料"
-              description="数据库为空或后端未连接。上传第一份资料后，这里会显示真实条目。"
-              actionHref="/upload"
-              actionLabel="上传资料"
-            />
-          ) : (
-            <div className="kb-rows">
-              {latest.map((resource) => (
-                <ResourceRow key={resource.id} resource={resource} />
-              ))}
-            </div>
-          )}
-        </div>
-
-        <aside className="kb-panel flush">
-          <div className="kb-panel-head">
-            <span className="mono">POLICY / BAOYAN</span>
-            <Link href="/baoyan" className="d-mini">
-              查看 <ArrowRight aria-hidden="true" />
+      <section className="kb-cols kb-section">
+        <div className="d3-panel">
+          <div className="d3-panel__head">
+            <span className="d3-panel__title">最近上传</span>
+            <Link href="/resources" className="d3-section-action">
+              全部资料
             </Link>
           </div>
-          {policies.length === 0 ? (
-            <p className="kb-empty-note">暂无已核验的保研政策记录。</p>
-          ) : (
-            <div className="kb-rows">
-              {policies.map((policy) => (
-                <Link key={policy.id} href="/baoyan" className="kb-item">
-                  <span className="mono kb-index">{policy.year}</span>
-                  <div>
-                    <strong>{policy.total_quota ? '总名额 ' + policy.total_quota : '名额未标注'}</strong>
-                    <p className="kb-meta">
-                      GPA 下限 {policy.gpa_min ?? '未标注'} · {policy.is_verified ? '已核验' : '未核验'}
-                    </p>
-                  </div>
-                  <span className="kb-pill">{policy.source_type || '来源未标注'}</span>
-                  <time className="kb-meta">{formatDate(policy.created_at)}</time>
-                </Link>
-              ))}
+          <div className="d3-panel__body">
+            {loading ? (
+              <p className="kb-empty-note">正在读取最近资料…</p>
+            ) : latest.length === 0 ? (
+              <EmptyState
+                title="还没有课程资料"
+                description="数据库为空或后端未连接。上传第一份资料后，这里会显示真实条目。"
+                actionHref="/upload"
+                actionLabel="上传资料"
+              />
+            ) : (
+              <div className="d3-list">
+                {latest.map((resource) => (
+                  <ResourceRow key={resource.id} resource={resource} />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <aside className="d3-panel">
+          <div className="d3-panel__head">
+            <span className="d3-panel__title">POLICY / BAOYAN</span>
+            <Link href="/baoyan" className="d3-section-action">
+              查看
+            </Link>
+          </div>
+          <div className="d3-panel__body">
+            {policies.length === 0 ? (
+              <p className="kb-empty-note">暂无已核验的保研政策记录。</p>
+            ) : (
+              <div className="d3-list">
+                {policies.map((policy) => (
+                  <Link key={policy.id} href="/baoyan" className="d3-list__item">
+                    <span className="d3-list__index">{policy.year}</span>
+                    <span className="d3-list__main">
+                      <span className="d3-list__title">{policy.total_quota ? '总名额 ' + policy.total_quota : '名额未标注'}</span>
+                      <span className="d3-list__meta">
+                        GPA 下限 {policy.gpa_min ?? '未标注'} · {policy.is_verified ? '已核验' : '未核验'}
+                      </span>
+                    </span>
+                    <span className="d3-badge">{policy.source_type || '来源未标注'}</span>
+                    <span className="d3-list__end">{formatDate(policy.created_at)}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="d3-panel__foot">
+            <div className="kb-note">
+              <span className="d3-mono">READING NOTE</span>
+              <span>政策字段以 source_url 原文为准；此处仅做索引。</span>
             </div>
-          )}
-          <div className="kb-note kb-note-inside">
-            <span className="mono">READING NOTE</span>
-            <span>政策字段以 source_url 原文为准；此处仅做索引。</span>
           </div>
         </aside>
       </section>
 
       <section className="kb-section">
-        <SectionHead
-          label="COMPETITION / INDEX"
-          title="竞赛索引"
-          action={
-            <Link href="/competitions" className="d-mini">
-              全部竞赛 <ArrowRight aria-hidden="true" />
-            </Link>
-          }
-        />
+        <div className="d3-section-head">
+          <div className="d3-stack d3-stack--sm">
+            <span className="d3-caption">COMPETITION / INDEX</span>
+            <h2 className="d3-section-title">竞赛索引</h2>
+          </div>
+          <Link href="/competitions" className="d3-section-action">
+            全部竞赛
+          </Link>
+        </div>
         {competitions.length === 0 ? (
           <p className="kb-empty-note">暂无竞赛记录。</p>
         ) : (
-          <div className="kb-cards">
+          <div className="kb-cards d3-mt-4">
             {competitions.map((competition) => (
-              <article key={competition.id} className="kb-card">
-                <span className="kb-pill">{competition.category || '未分类'}</span>
-                <h3>{competition.name}</h3>
-                <p>{competition.description || '暂无描述。'}</p>
-                <div className="kb-meta-line">
-                  <span>{competition.difficulty || '难度未标注'}</span>
-                  <span>{competition.registration_period || '报名时间未标注'}</span>
+              <article key={competition.id} className="d3-card">
+                <div className="d3-card__body">
+                  <div className="d3-card__top">
+                    <span className="d3-badge">{competition.category || '未分类'}</span>
+                    <span className="d3-caption">LEVEL {competition.difficulty ?? '—'}</span>
+                  </div>
+                  <h3 className="d3-card__title">{competition.name}</h3>
+                  <p className="d3-card__excerpt">{competition.description || '暂无描述。'}</p>
+                  <div className="d3-card__meta">
+                    <span>{competition.registration_period || '报名时间未标注'}</span>
+                  </div>
+                  {competition.official_url ? (
+                    <div className="d3-card__foot">
+                      <a href={competition.official_url} target="_blank" rel="noreferrer" className="d3-link">
+                        官网
+                      </a>
+                      <span>外部链接</span>
+                    </div>
+                  ) : (
+                    <div className="d3-card__foot">
+                      <span>暂无官网链接</span>
+                    </div>
+                  )}
                 </div>
-                {competition.official_url ? (
-                  <a href={competition.official_url} target="_blank" rel="noreferrer" className="d-mini">
-                    官网 <ArrowUpRight aria-hidden="true" />
-                  </a>
-                ) : (
-                  <span className="kb-meta">暂无官网链接</span>
-                )}
               </article>
             ))}
           </div>

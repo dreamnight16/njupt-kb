@@ -7,7 +7,7 @@ import api from '@/lib/api';
 import type { LeaderboardEntry, Paginated, PointsLog } from '@/types';
 import { formatDate } from '@/lib/format';
 import { useAuthStore } from '@/stores/authStore';
-import { EmptyState, ErrorNote, Loading, Pager } from '@/components/kb/parts';
+import { EmptyState, ErrorNote, Loading, PageHead, Pager } from '@/components/kb/parts';
 
 export default function ProfilePage() {
   const user = useAuthStore((state) => state.user);
@@ -55,24 +55,24 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="kb-page">
-      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
-      <header className="kb-pagehead">
-        <div>
-          <p className="kb-kicker">MEMBER / 个人中心</p>
-          <h1>我的知识库</h1>
-          <p className="kb-lede">积分、签到与贡献记录来自后端实时数据。展示的名片信息不包含邮箱与学号。</p>
-        </div>
-      </header>
+    <div className="d3-page">
+      <Link href="/" className="kb-back">
+        <ArrowLeft aria-hidden="true" /> HOME
+      </Link>
+      <PageHead
+        kicker="MEMBER / 个人中心"
+        title="我的知识库"
+        lede="积分、签到与贡献记录来自后端实时数据。展示的名片信息不包含邮箱与学号。"
+      />
 
       <section className="kb-profile">
         <div className="kb-profile-card">
-          <span className="kb-avatar kb-avatar-lg" aria-hidden="true">
+          <span className="kb-avatar" aria-hidden="true">
             {(user?.display_name || 'U').slice(0, 1)}
           </span>
           <div>
             <h2>{user?.display_name || '未登录'}</h2>
-            <p className="kb-meta">
+            <p className="d3-small">
               {user?.role === 'admin' ? '管理员' : '成员'} · {user?.is_verified ? '账号已验证' : '账号未验证'}
             </p>
           </div>
@@ -80,65 +80,85 @@ export default function ProfilePage() {
             <strong>{user?.points ?? 0}</strong>
             <span>积分</span>
           </div>
-          <button type="button" className="d-btn soft" onClick={onCheckin} disabled={checkinPending}>
-            <CalendarCheck aria-hidden="true" />
+          <button
+            type="button"
+            className="d3-btn d3-btn--outline d3-btn--sm"
+            onClick={onCheckin}
+            disabled={checkinPending}
+          >
+            <CalendarCheck aria-hidden="true" style={{ width: 12, height: 12 }} />
             {checkinPending ? '正在签到…' : '每日签到'}
           </button>
         </div>
         <div className="kb-profile-stats">
-          <div><Star aria-hidden="true" /><strong>{logs?.total ?? 0}</strong><span>条积分记录</span></div>
-          <div><Medal aria-hidden="true" /><strong>{leaders.find((item) => item.user_id === user?.id)?.rank ?? '—'}</strong><span>积分榜排名</span></div>
-          <div><UserRound aria-hidden="true" /><strong>{user?.created_at ? formatDate(user.created_at) : '—'}</strong><span>注册时间</span></div>
+          <div>
+            <Star aria-hidden="true" />
+            <strong>{logs?.total ?? 0}</strong>
+            <span>条积分记录</span>
+          </div>
+          <div>
+            <Medal aria-hidden="true" />
+            <strong>{leaders.find((item) => item.user_id === user?.id)?.rank ?? '—'}</strong>
+            <span>积分榜排名</span>
+          </div>
+          <div>
+            <UserRound aria-hidden="true" />
+            <strong>{user?.created_at ? formatDate(user.created_at) : '—'}</strong>
+            <span>注册时间</span>
+          </div>
         </div>
       </section>
 
-      {error ? <ErrorNote message={error} onRetry={load} /> : null}
+      <div className="d3-stack d3-mt-4">{error ? <ErrorNote message={error} onRetry={load} /> : null}</div>
 
-      <div className="kb-columns">
-        <section className="kb-panel">
-          <div className="kb-section-head">
-            <span className="mono">POINTS / LOG</span>
-            <h2>积分明细</h2>
-            <Link href="/upload" className="d-mini">上传资料赚积分</Link>
+      <div className="kb-cols kb-section">
+        <section className="d3-panel">
+          <div className="d3-panel__head">
+            <span className="d3-panel__title">POINTS / LOG</span>
+            <Link href="/upload" className="d3-section-action">
+              上传资料赚积分
+            </Link>
           </div>
-          {loadingLogs ? (
-            <Loading label="正在读取积分记录…" />
-          ) : !logs || logs.items.length === 0 ? (
-            <EmptyState title="还没有积分记录" description="上传资料、评论或签到后，记录会出现在这里。" />
-          ) : (
-            <>
-              <div className="kb-rows">
-                {logs.items.map((log) => (
-                  <div key={log.id} className="kb-row kb-row-compact">
-                    <span className={'mono kb-points-amount ' + (log.amount >= 0 ? 'plus' : 'minus')}>
-                      {log.amount >= 0 ? '+' : ''}{log.amount}
-                    </span>
-                    <div>
-                      <strong>{log.description || log.action}</strong>
-                      <p className="kb-meta">{formatDate(log.created_at)}</p>
+          <div className="d3-panel__body">
+            {loadingLogs ? (
+              <Loading label="正在读取积分记录…" />
+            ) : !logs || logs.items.length === 0 ? (
+              <EmptyState title="还没有积分记录" description="上传资料、评论或签到后，记录会出现在这里。" />
+            ) : (
+              <>
+                <div className="d3-list">
+                  {logs.items.map((log) => (
+                    <div key={log.id} className="d3-list__item">
+                      <span className={'kb-amount ' + (log.amount >= 0 ? 'kb-amount--plus' : 'kb-amount--minus')}>
+                        {log.amount >= 0 ? '+' : ''}
+                        {log.amount}
+                      </span>
+                      <span className="d3-list__main">
+                        <span className="d3-list__title">{log.description || log.action}</span>
+                        <span className="d3-list__meta">{formatDate(log.created_at)}</span>
+                      </span>
+                      <span className="d3-badge">{log.action}</span>
                     </div>
-                    <span className="kb-pill">{log.action}</span>
-                    <span />
-                  </div>
-                ))}
-              </div>
-              <Pager page={logs.page} pages={logs.pages} onChange={setPage} />
-            </>
-          )}
+                  ))}
+                </div>
+                <Pager page={logs.page} pages={logs.pages} onChange={setPage} />
+              </>
+            )}
+          </div>
         </section>
 
-        <aside className="kb-panel flush">
-          <div className="kb-panel-head">
-            <span className="mono">LEADERBOARD / 10</span>
-            <span className="kb-meta">按积分</span>
+        <aside className="d3-panel d3-panel--flush">
+          <div className="d3-panel__head">
+            <span className="d3-panel__title">LEADERBOARD / 10</span>
+            <span className="d3-panel__meta">按积分</span>
           </div>
           {leaders.length === 0 ? (
-            <p className="kb-empty-note">积分榜暂无数据。</p>
+            <p className="kb-empty-note d3-p-3">积分榜暂无数据。</p>
           ) : (
             <ol className="kb-leaderboard">
               {leaders.map((entry) => (
-                <li key={entry.user_id} className={entry.user_id === user?.id ? 'me' : ''}>
-                  <span className="mono">{String(entry.rank).padStart(2, '0')}</span>
+                <li key={entry.user_id} className={entry.user_id === user?.id ? 'is-me' : ''}>
+                  <span>{String(entry.rank).padStart(2, '0')}</span>
                   <strong>{entry.display_name}</strong>
                   <span>{entry.points}</span>
                 </li>

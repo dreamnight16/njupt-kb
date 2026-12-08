@@ -6,10 +6,10 @@ import { ArrowLeft, ArrowRightLeft, ExternalLink } from 'lucide-react';
 import api from '@/lib/api';
 import type { Paginated, TransferCase, TransferPolicy } from '@/types';
 import { formatDate } from '@/lib/format';
-import { EmptyState, ErrorNote, Loading, Pager } from '@/components/kb/parts';
+import { EmptyState, ErrorNote, Loading, PageHead, Pager } from '@/components/kb/parts';
 
 function Dict({ value }: { value: Record<string, unknown> | null | undefined }) {
-  if (!value || Object.keys(value).length === 0) return <span className="kb-meta">未标注</span>;
+  if (!value || Object.keys(value).length === 0) return <span className="d3-small">未标注</span>;
   return (
     <dl className="kb-mini-facts">
       {Object.entries(value).map(([key, item]) => (
@@ -59,65 +59,92 @@ export default function TransferPage() {
   const items = cases?.items ?? [];
 
   return (
-    <div className="kb-page">
-      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
-      <header className="kb-pagehead">
-        <div>
-          <p className="kb-kicker">MAJOR TRANSFER / 转专业</p>
-          <h1>转专业政策与案例</h1>
-          <p className="kb-lede">
-            只展示数据库中已有的政策字段和用户分享的案例。GPA、考试科目、面试要求等字段缺失时显示未标注，
-            不用推测值替代学校文件。
-          </p>
-        </div>
-        <aside className="kb-pagehead-aside">
-          <span className="mono">NO PREDICTED ADMISSION RATE</span>
-        </aside>
-      </header>
+    <div className="d3-page">
+      <Link href="/" className="kb-back">
+        <ArrowLeft aria-hidden="true" /> HOME
+      </Link>
+      <PageHead
+        kicker="MAJOR TRANSFER / 转专业"
+        title="转专业政策与案例"
+        lede="只展示数据库中已有的政策字段和用户分享的案例。GPA、考试科目、面试要求等字段缺失时显示未标注，不用推测值替代学校文件。"
+        aside={<span className="d3-mono">NO PREDICTED ADMISSION RATE</span>}
+      />
 
-      <div className="kb-tabs" role="tablist" aria-label="转专业内容">
-        <button type="button" role="tab" aria-selected={tab === 'policies'} className={'kb-tab' + (tab === 'policies' ? ' on' : '')} onClick={() => setTab('policies')}>
+      <div className="d3-tabs" role="tablist" aria-label="转专业内容">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'policies'}
+          className="d3-tab"
+          onClick={() => setTab('policies')}
+        >
           政策
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'cases'} className={'kb-tab' + (tab === 'cases' ? ' on' : '')} onClick={() => { setTab('cases'); setPage(1); }}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'cases'}
+          className="d3-tab"
+          onClick={() => {
+            setTab('cases');
+            setPage(1);
+          }}
+        >
           案例
         </button>
       </div>
 
-      {error ? <ErrorNote message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : null}
-      {loading ? <Loading label="正在读取转专业信息…" /> : null}
+      <div className="d3-stack d3-mt-4">
+        {error ? <ErrorNote message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : null}
+        {loading ? <Loading label="正在读取转专业信息…" /> : null}
+      </div>
 
       {!loading && tab === 'policies' ? (
         policies.length === 0 ? (
-          <EmptyState title="还没有转专业政策" description="数据库中没有政策记录。需要由来源明确的投稿建立，页面不会生成条款。" />
+          <EmptyState
+            title="还没有转专业政策"
+            description="数据库中没有政策记录。需要由来源明确的投稿建立，页面不会生成条款。"
+          />
         ) : (
-          <div className="kb-cards kb-cards-2">
+          <div className="kb-cards kb-cards--2">
             {policies.map((policy) => (
-              <article key={policy.id} className="kb-card">
-                <div className="kb-card-top">
-                  <span className="kb-pill">{policy.year} 年</span>
-                  <span className="mono">{policy.interview_required ? 'INTERVIEW REQUIRED' : 'NO INTERVIEW'}</span>
+              <article key={policy.id} className="d3-card">
+                <div className="d3-card__body">
+                  <div className="d3-card__top">
+                    <span className="d3-badge d3-badge--signal">{policy.year} 年</span>
+                    <span className="d3-caption">
+                      {policy.interview_required ? 'INTERVIEW REQUIRED' : 'NO INTERVIEW'}
+                    </span>
+                  </div>
+                  <h2 className="d3-card__title">
+                    {policy.quota !== null && policy.quota !== undefined ? '名额 ' + policy.quota : '名额未标注'}
+                  </h2>
+                  <dl className="kb-facts">
+                    <div>
+                      <dt>申请开始</dt>
+                      <dd>{policy.application_start ? formatDate(policy.application_start) : '未标注'}</dd>
+                    </div>
+                    <div>
+                      <dt>申请截止</dt>
+                      <dd>{policy.application_end ? formatDate(policy.application_end) : '未标注'}</dd>
+                    </div>
+                  </dl>
+                  <details className="kb-details">
+                    <summary>申请要求</summary>
+                    <Dict value={policy.requirements} />
+                  </details>
+                  <details className="kb-details">
+                    <summary>考试科目</summary>
+                    <Dict value={policy.exam_subjects} />
+                  </details>
+                  {policy.source_url ? (
+                    <a href={policy.source_url} target="_blank" rel="noreferrer" className="d3-link d3-small">
+                      查看来源原文
+                    </a>
+                  ) : (
+                    <span className="d3-small">没有来源链接，请以教务处文件为准。</span>
+                  )}
                 </div>
-                <h2>{policy.quota !== null && policy.quota !== undefined ? '名额 ' + policy.quota : '名额未标注'}</h2>
-                <dl className="kb-facts">
-                  <div><dt>申请开始</dt><dd>{policy.application_start ? formatDate(policy.application_start) : '未标注'}</dd></div>
-                  <div><dt>申请截止</dt><dd>{policy.application_end ? formatDate(policy.application_end) : '未标注'}</dd></div>
-                </dl>
-                <details className="kb-details">
-                  <summary>申请要求</summary>
-                  <Dict value={policy.requirements} />
-                </details>
-                <details className="kb-details">
-                  <summary>考试科目</summary>
-                  <Dict value={policy.exam_subjects} />
-                </details>
-                {policy.source_url ? (
-                  <a href={policy.source_url} target="_blank" rel="noreferrer" className="d-mini">
-                    查看来源原文 <ExternalLink aria-hidden="true" />
-                  </a>
-                ) : (
-                  <span className="kb-meta">没有来源链接，请以教务处文件为准。</span>
-                )}
               </article>
             ))}
           </div>
@@ -129,20 +156,20 @@ export default function TransferPage() {
           {items.length === 0 ? (
             <EmptyState title="还没有转专业案例" description="案例为空的记录不会用示例故事补位。" />
           ) : (
-            <div className="kb-articles">
+            <div className="kb-cards kb-cards--2 d3-mt-4">
               {items.map((item) => (
-                <article key={item.id} className="kb-article kb-article-list">
+                <article key={item.id} className="kb-article">
                   <div className="kb-card-top">
-                    <span className="kb-pill">{item.year} 年</span>
-                    <span className="mono">{item.result ? '成功' : '未成功'}</span>
+                    <span className="d3-badge d3-badge--signal">{item.year} 年</span>
+                    <span className="d3-caption">{item.result ? '成功' : '未成功'}</span>
                   </div>
-                  <h2>
-                    {item.from_major || item.from_college || '原专业未标注'}
-                    <ArrowRightLeft aria-hidden="true" style={{ width: 18, height: 18, margin: '0 8px' }} />
-                    {item.to_major || item.to_college || '目标专业未标注'}
+                  <h2 className="d3-row">
+                    <span>{item.from_major || item.from_college || '原专业未标注'}</span>
+                    <ArrowRightLeft aria-hidden="true" style={{ width: 16, height: 16 }} />
+                    <span>{item.to_major || item.to_college || '目标专业未标注'}</span>
                   </h2>
-                  <p className="kb-meta">GPA {item.gpa ?? '未标注'}</p>
-                  <p>{item.experience_text || '作者没有留下文字经验。'}</p>
+                  <p className="d3-small">GPA {item.gpa ?? '未标注'}</p>
+                  <p className="kb-prose">{item.experience_text || '作者没有留下文字经验。'}</p>
                   {item.exam_scores ? (
                     <details className="kb-details">
                       <summary>考试分数</summary>

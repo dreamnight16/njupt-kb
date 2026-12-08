@@ -5,9 +5,15 @@ import Link from 'next/link';
 import { ArrowLeft, Search } from 'lucide-react';
 import api from '@/lib/api';
 import type { SearchResult } from '@/types';
-import { EmptyState, ErrorNote, Loading } from '@/components/kb/parts';
+import { EmptyState, ErrorNote, Loading, PageHead } from '@/components/kb/parts';
 
 type SearchType = 'all' | 'resources' | 'experiences';
+
+const scopes = [
+  { value: 'all', label: '全部' },
+  { value: 'resources', label: '课程资料' },
+  { value: 'experiences', label: '保研经验' },
+];
 
 export default function SearchPage() {
   const [q, setQ] = useState('');
@@ -47,18 +53,15 @@ export default function SearchPage() {
   }, []);
 
   return (
-    <div className="kb-page">
-      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
-      <header className="kb-pagehead">
-        <div>
-          <p className="kb-kicker">SEARCH / 全库检索</p>
-          <h1>搜索资料与经验</h1>
-          <p className="kb-lede">
-            检索课程资料的标题/描述，以及保研经验的目标院校、专业和建议。
-            结果由后端全文匹配返回，不生成摘要。
-          </p>
-        </div>
-      </header>
+    <div className="d3-page">
+      <Link href="/" className="kb-back">
+        <ArrowLeft aria-hidden="true" /> HOME
+      </Link>
+      <PageHead
+        kicker="SEARCH / 全库检索"
+        title="搜索资料与经验"
+        lede="检索课程资料的标题/描述，以及保研经验的目标院校、专业和建议。结果由后端全文匹配返回，不生成摘要。"
+      />
 
       <form
         className="kb-search"
@@ -76,33 +79,32 @@ export default function SearchPage() {
           aria-label="搜索关键词"
           autoFocus
         />
-        <button type="submit">检索</button>
+        <button type="submit" className="d3-btn d3-btn--primary">
+          检索
+        </button>
       </form>
 
-      <div className="kb-tabs" role="tablist" aria-label="搜索范围">
-        {[
-          { value: 'all', label: '全部' },
-          { value: 'resources', label: '课程资料' },
-          { value: 'experiences', label: '保研经验' },
-        ].map((tab) => (
+      <div className="d3-cluster d3-mt-4" role="group" aria-label="搜索范围">
+        {scopes.map((scope) => (
           <button
-            key={tab.value}
+            key={scope.value}
             type="button"
-            role="tab"
-            aria-selected={type === tab.value}
-            className={'kb-tab' + (type === tab.value ? ' on' : '')}
+            className="d3-chip"
+            aria-pressed={type === scope.value}
             onClick={() => {
-              setType(tab.value as SearchType);
-              run(q, tab.value as SearchType);
+              setType(scope.value as SearchType);
+              run(q, scope.value as SearchType);
             }}
           >
-            {tab.label}
+            {scope.label}
           </button>
         ))}
       </div>
 
-      {error ? <ErrorNote message={error} onRetry={() => run(q, type)} /> : null}
-      {loading ? <Loading label="正在检索…" /> : null}
+      <div className="d3-stack d3-mt-4">
+        {error ? <ErrorNote message={error} onRetry={() => run(q, type)} /> : null}
+        {loading ? <Loading label="正在检索…" /> : null}
+      </div>
 
       {!loading && searched && results.length === 0 ? (
         <EmptyState
@@ -115,27 +117,29 @@ export default function SearchPage() {
 
       {!loading && results.length > 0 ? (
         <>
-          <div className="kb-list-meta mono">
+          <div className="kb-list-meta">
             <span>QUERY / {q}</span>
             <span>{results.length} 条结果</span>
           </div>
-          <div className="kb-rows kb-rows-bordered">
+          <div className="d3-list">
             {results.map((result) => {
               const href = result.type === 'resource' ? '/resources/' + result.id : '/baoyan?tab=experiences';
               return (
-                <Link key={result.type + result.id} href={href} className="kb-row kb-row-wide">
-                  <span className="mono kb-index">{result.type === 'resource' ? 'RES' : 'EXP'}</span>
-                  <div>
-                    <strong>{result.title}</strong>
-                    <p className="kb-meta">
+                <Link key={result.type + result.id} href={href} className="d3-list__item">
+                  <span className="d3-list__index">{result.type === 'resource' ? 'RES' : 'EXP'}</span>
+                  <span className="d3-list__main">
+                    <span className="d3-list__title">{result.title}</span>
+                    <span className="d3-list__meta">
                       {result.type === 'resource'
                         ? result.course_name || '课程未标注'
-                        : (result.target_university || '目标院校未标注') + ' · ' + (result.year || '年份未标注')}
-                    </p>
-                    {result.description ? <p className="kb-result-desc">{result.description}</p> : null}
-                  </div>
-                  <span className="kb-pill">{result.type === 'resource' ? result.resource_type || '资料' : '保研经验'}</span>
-                  <span className="kb-meta">{new Date(result.created_at).toLocaleDateString('zh-CN')}</span>
+                        : (result.target_university || '目标院校未标注') +
+                          ' · ' +
+                          (result.year || '年份未标注')}
+                    </span>
+                    {result.description ? <span className="kb-result-desc">{result.description}</span> : null}
+                  </span>
+                  <span className="d3-badge">{result.type === 'resource' ? result.resource_type || '资料' : '保研经验'}</span>
+                  <span className="d3-list__end">{new Date(result.created_at).toLocaleDateString('zh-CN')}</span>
                 </Link>
               );
             })}

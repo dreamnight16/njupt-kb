@@ -28,9 +28,9 @@ Upstream is a v1.0 snapshot. Its frontend and backend disagreed on the login con
 
 ## Interface
 
-The frontend follows DNDL 2.0. The vendored assets under `frontend/public/dndl/` (CSS, JS, tokens, fonts) are loaded unchanged; `[data-product="njupt-kb"]` selects the product context and `frontend/src/kb.css` defines this product's composition. The domain-object to surface mapping and the token roles are in [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md).
+The frontend follows DNDL 3.0 (Precision Paper). The fixed layer under `frontend/public/vendor/dndl3/` (`tokens.css`, `dndl.css`, `js/dndl.js`, `assets/fonts/`) is copied unchanged from dreamnight-design revision 3c4937b (3.0.0-rc.1); `html[data-theme]` and `data-density` select the theme context and `frontend/src/kb.css` defines this product's composition. The domain-object to surface mapping is in [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md); migration deviations are recorded in [docs/DNDL-DECISIONS.md](docs/DNDL-DECISIONS.md).
 
-All screenshots below were captured from the running build with synthetic seed data at 1440x900 and 390x844.
+All screenshots below were captured from the running build with synthetic seed data on 2026-12-08 at 1440x900 and 390x844, in the paper theme unless labelled otherwise.
 
 ![Resource list with type filters](docs/screenshots/desktop-resources.png)
 
@@ -48,9 +48,13 @@ All screenshots below were captured from the running build with synthetic seed d
 
 *Login failure: the backend's invalid-credentials response stays on the form and is shown in Chinese.*
 
+![Home page in the terminal theme](docs/screenshots/desktop-home-terminal.png)
+
+*The same build in the terminal theme: the fixed layer flips surfaces and ink, the archive plate stays the anchor.*
+
 ![Mobile home page](docs/screenshots/mobile-home.png)
 
-*Mobile home at 390x844: the rail becomes a bottom navigation bar.*
+*Mobile home at 390x844: the rail is hidden and all eight entries stay in a horizontally scrollable top bar.*
 
 ## Layout
 
@@ -58,6 +62,7 @@ All screenshots below were captured from the running build with synthetic seed d
 - `frontend/` Next.js 16 application (React 19, Zustand, axios).
 - `docs/UPSTREAM.md` upstream attribution and change boundary.
 - `docs/DNDL-OBJECTS.md` object-to-surface mapping and DNDL token roles.
+- `docs/DNDL-DECISIONS.md` DNDL 3.0 migration deviations, environment limits and audit evidence.
 
 ## Backend
 
@@ -88,11 +93,13 @@ npm run dev
 
 The UI runs at `http://localhost:3000` and rewrites `/api/*` to `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`).
 
-The production build includes the TypeScript check and must pass before a release. It was verified on Next.js 16.2.12 with 15/15 static pages and exit 0.
+The production build includes the TypeScript check and must pass before a release. It was verified on Next.js 16.2.12 with 15/15 static pages and exit 0; `tsc --noEmit` also exits 0 on its own. Because the F: drive stalled during `npm install` and the host sandbox blocks child-process pipes, the build ran in a C: working copy whose sources match this repository (see [docs/DNDL-DECISIONS.md](docs/DNDL-DECISIONS.md)).
 
 ```powershell
 npm run build
 ```
+
+The DNDL 3.0 audit reports 0 violations for `/login` and `/register` at 1440px in both themes; signed-in app routes were audited with a local seed account and are recorded in `frontend/docs/audit/`.
 
 
 ## Tests

@@ -28,9 +28,9 @@
 
 ## 界面
 
-前端按 DNDL 2.0 组织。`frontend/public/dndl/` 下的 CSS、JS、token 和字体原样加载，未改动 token 值；`[data-product="njupt-kb"]` 选择产品上下文，`frontend/src/kb.css` 定义本产品的页面构图。领域对象到界面位置的映射与 token 角色见 [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md)。
+前端按 DNDL 3.0（Precision Paper）组织。固定层 `frontend/public/vendor/dndl3/`（`tokens.css`、`dndl.css`、`js/dndl.js` 与 `assets/fonts/`）原样复制自 dreamnight-design 提交 3c4937b（3.0.0-rc.1），未改动 token 值；`html[data-theme]` 与 `data-density` 选择主题上下文，`frontend/src/kb.css` 定义本产品的页面构图。领域对象到界面位置的映射见 [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md)，迁移偏离与环境限制见 [docs/DNDL-DECISIONS.md](docs/DNDL-DECISIONS.md)。
 
-以下截图都来自本地实际运行的构建，使用合成种子数据，尺寸为 1440x900 和 390x844。
+以下截图都来自本地实际运行的构建，使用合成种子数据，2026-12-08 拍摄，尺寸为 1440x900 和 390x844；未标注的为 paper 主题。
 
 ![带类型筛选的资料列表](docs/screenshots/desktop-resources.png)
 
@@ -48,9 +48,13 @@
 
 *登录失败：后端的凭据错误留在表单内，并以中文显示。*
 
+![终端主题首页](docs/screenshots/desktop-home-terminal.png)
+
+*同一构建的终端主题：固定层翻转画布与墨色，档案牌仍是视觉锚点。*
+
 ![移动端首页](docs/screenshots/mobile-home.png)
 
-*390x844 的移动端首页：侧栏变为底部导航。*
+*390x844 的移动端首页：rail 隐藏，8 个入口全部保留在可横向滚动的顶栏。*
 
 ## 目录
 
@@ -58,6 +62,7 @@
 - `frontend/` Next.js 16 应用（React 19、Zustand、axios）。
 - `docs/UPSTREAM.md` 上游归属与改动边界。
 - `docs/DNDL-OBJECTS.md` 领域对象到界面的映射与 DNDL token 角色。
+- `docs/DNDL-DECISIONS.md` DNDL 3.0 迁移偏离、环境限制与审计证据。
 
 ## 后端
 

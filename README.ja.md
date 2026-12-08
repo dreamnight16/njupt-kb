@@ -28,9 +28,9 @@
 
 ## インターフェース
 
-フロントエンドは DNDL 2.0 に従います。`frontend/public/dndl/` の CSS、JS、token、フォントは変更せずに読み込み、`[data-product="njupt-kb"]` で製品コンテキストを選択し、`frontend/src/kb.css` でこの製品の画面構成を定義します。ドメインオブジェクトと画面位置の対応、token の役割は [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md) にあります。
+フロントエンドは DNDL 3.0（Precision Paper）に従います。固定層 `frontend/public/vendor/dndl3/`（`tokens.css`、`dndl.css`、`js/dndl.js`、`assets/fonts/`）は dreamnight-design のコミット 3c4937b（3.0.0-rc.1）から変更せずにコピーしています。`html[data-theme]` と `data-density` がテーマのコンテキストを選び、`frontend/src/kb.css` がこの製品の画面構成を定義します。ドメインオブジェクトと画面位置の対応は [docs/DNDL-OBJECTS.md](docs/DNDL-OBJECTS.md)、移行の逸脱と環境上の制限は [docs/DNDL-DECISIONS.md](docs/DNDL-DECISIONS.md) にあります。
 
-以下のスクリーンショットはすべて、合成シードデータを使ってローカルで実行したビルドから取得したものです（1440x900 と 390x844）。
+以下のスクリーンショットはすべて、合成シードデータを使ってローカルで実行したビルドから 2026-12-08 に取得したものです（1440x900 と 390x844）。注記のないものは paper テーマです。
 
 ![種類フィルター付きの資料一覧](docs/screenshots/desktop-resources.png)
 
@@ -48,9 +48,13 @@
 
 *ログイン失敗: バックエンドの認証エラーをフォーム内に残し、中国語で表示します。*
 
+![ターミナルテーマのホーム](docs/screenshots/desktop-home-terminal.png)
+
+*同じビルドのターミナルテーマ。固定層が背景と文字色を反転させ、アーカイブプレートが視覚の軸になります。*
+
 ![モバイルのホームページ](docs/screenshots/mobile-home.png)
 
-*390x844 のモバイルホーム: サイドレールが下部ナビゲーションになります。*
+*390x844 のモバイルホーム: レールは非表示になり、8 つの入口は横スクロールできるトップバーにすべて残ります。*
 
 ## 構成
 
@@ -58,6 +62,7 @@
 - `frontend/` Next.js 16 アプリ（React 19、Zustand、axios）。
 - `docs/UPSTREAM.md` 上流の帰属と変更境界。
 - `docs/DNDL-OBJECTS.md` ドメインオブジェクトと画面の対応、DNDL token の役割。
+- `docs/DNDL-DECISIONS.md` DNDL 3.0 移行の逸脱、環境上の制限、監査の証拠。
 
 ## バックエンド
 

@@ -16,15 +16,16 @@ export default function RootLayout({
   return (
     <html
       lang="zh-CN"
-      data-product="njupt-kb"
-      data-expression="expressive"
+      data-theme="paper"
+      data-density="compact"
       suppressHydrationWarning
     >
       <head>
-        <link rel="stylesheet" href="/dndl/css/dndl.css" />
+        <link rel="stylesheet" href="/vendor/dndl3/tokens.css" />
+        <link rel="stylesheet" href="/vendor/dndl3/dndl.css" />
       </head>
       <body>
-        <Script src="/dndl/js/dndl.js" strategy="beforeInteractive" />
+        <Script src="/vendor/dndl3/js/dndl.js" strategy="beforeInteractive" />
         <Providers>
           <DndlBridge />
           {children}

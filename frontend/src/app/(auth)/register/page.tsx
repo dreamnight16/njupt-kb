@@ -55,57 +55,118 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="kb-split">
-      <section className="kb-auth-side">
-        <div className="kb-top-name">
-          <strong style={{ fontFamily: 'var(--type-mono)', fontSize: 11, letterSpacing: '.14em' }}>
-            NJUPT / KNOWLEDGE ARCHIVE
-          </strong>
-        </div>
+    <div className="kb-auth-split">
+      <section className="kb-auth-aside">
+        <span className="d3-kicker">NJUPT / KNOWLEDGE ARCHIVE</span>
         <div>
-          <p className="kb-kicker" style={{ color: 'var(--sys-bg)' }}>加入 · 上传 · 校对</p>
-          <h1>建<br />档</h1>
-          <p>
-            注册后可以上传资料、收藏条目、贡献保研经验。昵称和学号只在站内展示，
-            不会用于统一身份认证。
+          <p className="d3-kicker">加入 · 上传 · 校对</p>
+          <h1 className="kb-auth-title d3-mt-3">
+            建
+            <br />
+            档
+          </h1>
+          <p className="d3-mt-4">
+            注册后可以上传资料、收藏条目、贡献保研经验。昵称和学号只在站内展示，不会用于统一身份认证。
           </p>
         </div>
-        <p className="mono" style={{ opacity: 0.55 }}>NO SSO / NO CAMPUS PASSWORD</p>
+        <p className="d3-caption">NO SSO / NO CAMPUS PASSWORD</p>
       </section>
 
       <section className="kb-auth-form">
         <form onSubmit={onSubmit} noValidate>
-          <span className="mono">NEW MEMBER</span>
+          <span className="d3-kicker">NEW MEMBER</span>
           <h2>注册账号</h2>
-          {error ? <div className="kb-error" role="alert">{error}</div> : null}
-          <div className="kb-field">
-            <label htmlFor="reg-name">昵称</label>
-            <input id="reg-name" className="kb-input" value={form.display_name} onChange={update('display_name')} autoComplete="nickname" />
+          {error ? (
+            <div className="kb-error" role="alert">
+              {error}
+            </div>
+          ) : null}
+          <div className="d3-field">
+            <div className="d3-field__head">
+              <label className="d3-label" htmlFor="reg-name">
+                昵称
+              </label>
+            </div>
+            <input
+              id="reg-name"
+              className="d3-input"
+              value={form.display_name}
+              onChange={update('display_name')}
+              autoComplete="nickname"
+            />
           </div>
-          <div className="kb-field">
-            <label htmlFor="reg-email">南邮邮箱</label>
-            <input id="reg-email" className="kb-input" type="email" value={form.email} onChange={update('email')} placeholder="name@njupt.edu.cn" autoComplete="email" />
+          <div className="d3-field">
+            <div className="d3-field__head">
+              <label className="d3-label" htmlFor="reg-email">
+                南邮邮箱
+              </label>
+            </div>
+            <input
+              id="reg-email"
+              className="d3-input"
+              type="email"
+              value={form.email}
+              onChange={update('email')}
+              placeholder="name@njupt.edu.cn"
+              autoComplete="email"
+            />
           </div>
-          <div className="kb-field">
-            <label htmlFor="reg-sid">学号</label>
-            <input id="reg-sid" className="kb-input" value={form.student_id} onChange={update('student_id')} placeholder="BXXXXXXXX" autoComplete="off" />
+          <div className="d3-field">
+            <div className="d3-field__head">
+              <label className="d3-label" htmlFor="reg-sid">
+                学号
+              </label>
+            </div>
+            <input
+              id="reg-sid"
+              className="d3-input"
+              value={form.student_id}
+              onChange={update('student_id')}
+              placeholder="BXXXXXXXX"
+              autoComplete="off"
+            />
           </div>
-          <div className="kb-field">
-            <label htmlFor="reg-password">密码</label>
-            <input id="reg-password" className="kb-input" type="password" value={form.password} onChange={update('password')} autoComplete="new-password" />
+          <div className="d3-field">
+            <div className="d3-field__head">
+              <label className="d3-label" htmlFor="reg-password">
+                密码
+              </label>
+            </div>
+            <input
+              id="reg-password"
+              className="d3-input"
+              type="password"
+              value={form.password}
+              onChange={update('password')}
+              autoComplete="new-password"
+            />
           </div>
-          <div className="kb-field">
-            <label htmlFor="reg-confirm">确认密码</label>
-            <input id="reg-confirm" className="kb-input" type="password" value={form.confirm} onChange={update('confirm')} autoComplete="new-password" />
+          <div className="d3-field">
+            <div className="d3-field__head">
+              <label className="d3-label" htmlFor="reg-confirm">
+                确认密码
+              </label>
+            </div>
+            <input
+              id="reg-confirm"
+              className="d3-input"
+              type="password"
+              value={form.confirm}
+              onChange={update('confirm')}
+              autoComplete="new-password"
+            />
           </div>
-          <button type="submit" className="d-btn" disabled={pending}>
-            <UserPlus aria-hidden="true" />
+          <button type="submit" className="d3-btn d3-btn--primary d3-btn--lg" disabled={pending}>
+            <UserPlus aria-hidden="true" style={{ width: 14, height: 14 }} />
             {pending ? '正在创建…' : '创建账号'}
           </button>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--sys-muted)' }}>
-            已有账号？<Link href="/login" style={{ color: 'var(--sys-primary)', fontWeight: 800 }}>去登录</Link>
-            <span style={{ margin: '0 8px' }}>·</span>
-            <Link href="/" style={{ fontWeight: 700 }}>返回公开首页 <ArrowUpRight style={{ display: 'inline', width: 12, height: 12 }} /></Link>
+          <p className="kb-auth-foot">
+            已有账号？
+            <Link href="/login">去登录</Link>
+            <span> · </span>
+            <Link href="/">
+              返回公开首页 <ArrowUpRight style={{ display: 'inline', width: 12, height: 12 }} />
+            </Link>
           </p>
         </form>
       </section>

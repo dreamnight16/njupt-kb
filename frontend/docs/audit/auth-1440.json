@@ -1,0 +1,222 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-08T14:31:43.666Z",
+    "base": "http://127.0.0.1:3200",
+    "pass": true,
+    "failures": 0
+  },
+  "results": [
+    {
+      "url": "http://127.0.0.1:3200/login",
+      "route": "/login",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/login",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 17,
+          "elements": 37,
+          "distinctFontSizes": 5,
+          "distinctColors": 6
+        },
+        "fontSizes": [
+          10,
+          12,
+          13,
+          26,
+          88
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "errors": [],
+      "shot": "F:\\dev\\repos\\njupt-kb\\frontend\\docs\\audit\\shots\\login-1440-paper.png"
+    },
+    {
+      "url": "http://127.0.0.1:3200/register",
+      "route": "/register",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/register",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 19,
+          "elements": 47,
+          "distinctFontSizes": 5,
+          "distinctColors": 6
+        },
+        "fontSizes": [
+          10,
+          12,
+          13,
+          26,
+          88
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "errors": [],
+      "shot": "F:\\dev\\repos\\njupt-kb\\frontend\\docs\\audit\\shots\\register-1440-paper.png"
+    },
+    {
+      "url": "http://127.0.0.1:3200/login",
+      "route": "/login",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/login",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 17,
+          "elements": 37,
+          "distinctFontSizes": 5,
+          "distinctColors": 6
+        },
+        "fontSizes": [
+          10,
+          12,
+          13,
+          26,
+          88
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "errors": [],
+      "shot": "F:\\dev\\repos\\njupt-kb\\frontend\\docs\\audit\\shots\\login-1440-terminal.png"
+    },
+    {
+      "url": "http://127.0.0.1:3200/register",
+      "route": "/register",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/register",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 19,
+          "elements": 47,
+          "distinctFontSizes": 5,
+          "distinctColors": 6
+        },
+        "fontSizes": [
+          10,
+          12,
+          13,
+          26,
+          88
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "errors": [],
+      "shot": "F:\\dev\\repos\\njupt-kb\\frontend\\docs\\audit\\shots\\register-1440-terminal.png"
+    }
+  ]
+}

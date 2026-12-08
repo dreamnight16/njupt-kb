@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import api from '@/lib/api';
 import type { KaoyanMajor, KaoyanSchool, KaoyanScoreLine } from '@/types';
-import { EmptyState, ErrorNote, Loading } from '@/components/kb/parts';
+import { EmptyState, ErrorNote, Loading, PageHead } from '@/components/kb/parts';
 
 export default function KaoyanPage() {
   const [schools, setSchools] = useState<KaoyanSchool[]>([]);
@@ -92,36 +92,31 @@ export default function KaoyanPage() {
   }, [majorId]);
 
   return (
-    <div className="kb-page">
-      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
-      <header className="kb-pagehead">
-        <div>
-          <p className="kb-kicker">POSTGRADUATE EXAM / 考研</p>
-          <h1>考研院校与分数线</h1>
-          <p className="kb-lede">
-            按院校、专业逐层读取招生与分数线记录。空字段表示未收录，不用预测线或“经验值”补齐。
-          </p>
-        </div>
-      </header>
+    <div className="d3-page">
+      <Link href="/" className="kb-back">
+        <ArrowLeft aria-hidden="true" /> HOME
+      </Link>
+      <PageHead
+        kicker="POSTGRADUATE EXAM / 考研"
+        title="考研院校与分数线"
+        lede="按院校、专业逐层读取招生与分数线记录。空字段表示未收录，不用预测线或“经验值”补齐。"
+      />
 
-      {error ? <ErrorNote message={error} /> : null}
+      <div className="d3-stack">{error ? <ErrorNote message={error} /> : null}</div>
 
       <div className="kb-toolbar">
-        <label className="kb-select">
-          <select
-            value={schoolId}
-            onChange={(event) => setSchoolId(event.target.value)}
-            aria-label="选择院校"
-          >
+        <span className="d3-select">
+          <select value={schoolId} onChange={(event) => setSchoolId(event.target.value)} aria-label="选择院校">
             <option value="">选择院校</option>
             {schools.map((school) => (
               <option key={school.id} value={school.id}>
-                {school.name}{school.is_njupt ? '（本校）' : ''}
+                {school.name}
+                {school.is_njupt ? '（本校）' : ''}
               </option>
             ))}
           </select>
-        </label>
-        <label className="kb-select">
+        </span>
+        <span className="d3-select">
           <select
             value={majorId}
             onChange={(event) => setMajorId(event.target.value)}
@@ -131,11 +126,12 @@ export default function KaoyanPage() {
             <option value="">{loadingMajors ? '正在读取专业…' : '选择专业'}</option>
             {majors.map((major) => (
               <option key={major.id} value={major.id}>
-                {major.name}{major.college ? ' · ' + major.college : ''}
+                {major.name}
+                {major.college ? ' · ' + major.college : ''}
               </option>
             ))}
           </select>
-        </label>
+        </span>
       </div>
 
       {loadingSchools ? <Loading label="正在读取院校…" /> : null}
@@ -147,10 +143,10 @@ export default function KaoyanPage() {
       {!loadingSchools && schools.length > 0 && !schoolId ? (
         <div className="kb-cards">
           {schools.map((school) => (
-            <button key={school.id} type="button" className="kb-card kb-card-button" onClick={() => setSchoolId(school.id)}>
-              <span className="kb-pill">{school.is_njupt ? '本校' : '院校'}</span>
-              <h2>{school.name}</h2>
-              <span className="kb-meta">查看专业与分数线</span>
+            <button key={school.id} type="button" className="kb-card-button" onClick={() => setSchoolId(school.id)}>
+              <span className="d3-badge">{school.is_njupt ? '本校' : '院校'}</span>
+              <strong>{school.name}</strong>
+              <span className="d3-small">查看专业与分数线</span>
             </button>
           ))}
         </div>
@@ -166,8 +162,9 @@ export default function KaoyanPage() {
         lines.length === 0 ? (
           <p className="kb-empty-note">该专业还没有收录分数线。</p>
         ) : (
-          <div className="kb-table-wrap">
-            <table className="kb-table">
+          <div className="d3-table-wrap">
+            <table className="d3-table">
+              <caption className="d3-sr-only">考研分数线记录</caption>
               <thead>
                 <tr>
                   <th>年份</th>
@@ -184,20 +181,26 @@ export default function KaoyanPage() {
               <tbody>
                 {lines.map((line) => (
                   <tr key={line.id}>
-                    <td>{line.year}</td>
-                    <td>{line.total_score_line ?? '—'}</td>
-                    <td>{line.political_line ?? '—'}</td>
-                    <td>{line.english_line ?? '—'}</td>
-                    <td>{line.business1_line ?? '—'}</td>
-                    <td>{line.business2_line ?? '—'}</td>
-                    <td>{line.applicants ?? '—'} / {line.admitted ?? '—'}</td>
-                    <td>{line.lowest_score ?? '—'} / {line.highest_score ?? '—'} / {line.avg_score ?? '—'}</td>
+                    <td className="d3-td-mono">{line.year}</td>
+                    <td className="d3-td-num">{line.total_score_line ?? '—'}</td>
+                    <td className="d3-td-num">{line.political_line ?? '—'}</td>
+                    <td className="d3-td-num">{line.english_line ?? '—'}</td>
+                    <td className="d3-td-num">{line.business1_line ?? '—'}</td>
+                    <td className="d3-td-num">{line.business2_line ?? '—'}</td>
+                    <td className="d3-td-mono">
+                      {line.applicants ?? '—'} / {line.admitted ?? '—'}
+                    </td>
+                    <td className="d3-td-mono">
+                      {line.lowest_score ?? '—'} / {line.highest_score ?? '—'} / {line.avg_score ?? '—'}
+                    </td>
                     <td>
                       {line.source_url ? (
                         <a href={line.source_url} target="_blank" rel="noreferrer" aria-label="查看来源">
                           <ExternalLink aria-hidden="true" style={{ width: 14, height: 14 }} />
                         </a>
-                      ) : '—'}
+                      ) : (
+                        '—'
+                      )}
                     </td>
                   </tr>
                 ))}

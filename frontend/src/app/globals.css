@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* App-level reset only. Visual system lives in the fixed layer
+   (public/vendor/dndl3/tokens.css + dndl.css); page structure is in kb.css. */
 
 html,
 body {
@@ -7,14 +8,14 @@ body {
 
 body {
   margin: 0;
-  background: var(--sys-bg);
-  color: var(--sys-ink);
-  font-family: var(--type-body), "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  overflow-x: hidden;
+  background: var(--d3-canvas);
+  color: var(--d3-ink);
+  font-family: var(--d3-font-sans);
 }
 
-body::after {
-  background: none !important;
+img,
+svg {
+  display: block;
 }
 
 a {
@@ -22,16 +23,8 @@ a {
   text-decoration: none;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-}
-
-::selection {
-  background: var(--sys-primary);
-  color: var(--sys-on-primary);
-}
-
-:focus-visible {
-  outline: 3px solid var(--sys-primary);
-  outline-offset: 3px;
 }

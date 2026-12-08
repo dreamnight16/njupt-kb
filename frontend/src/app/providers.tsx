@@ -25,9 +25,9 @@ function Boot({ children }: { children: React.ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="kb-boot" role="status">
-        <span className="mono">NJUPT / ARCHIVE</span>
-        <strong>正在校验本地会话…</strong>
+      <div className="d3-empty kb-boot" role="status">
+        <span className="d3-caption">NJUPT / ARCHIVE</span>
+        <strong className="d3-h3">正在校验本地会话…</strong>
       </div>
     );
   }
@@ -45,11 +45,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
           toastOptions={{
             duration: 2600,
             style: {
-              borderRadius: '16px 16px 16px 5px',
-              background: '#12101f',
-              color: '#fff8e7',
-              fontSize: '13px',
-              border: '1.5px solid #12101f',
+              borderRadius: '0',
+              background: 'var(--d3-inverse-surface)',
+              color: 'var(--d3-inverse-ink)',
+              fontFamily: 'var(--d3-font-mono)',
+              fontSize: '12px',
+              letterSpacing: '0.03em',
+              border: '1px solid var(--d3-line-strong)',
             },
           }}
         />

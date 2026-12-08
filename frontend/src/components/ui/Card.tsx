@@ -10,28 +10,17 @@ interface CardProps {
   padding?: 'none' | 'sm' | 'md' | 'lg';
 }
 
-const paddingClasses = {
-  none: '',
-  sm: 'p-3',
-  md: 'p-5',
-  lg: 'p-6',
-};
-
-export function Card({
-  children,
-  className = '',
-  hover = false,
-  onClick,
-  padding = 'md',
-}: CardProps) {
+export function Card({ children, className = '', hover = false, onClick, padding = 'md' }: CardProps) {
+  const flush = padding === 'none';
+  const bodyPadding = padding === 'sm' ? 'd3-p-3' : '';
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-xl border border-gray-200 ${
-        hover ? 'hover:shadow-md hover:border-gray-300 transition-shadow cursor-pointer' : ''
-      } ${paddingClasses[padding]} ${className}`}
+      className={['d3-panel', flush ? 'd3-panel--flush' : '', hover ? 'd3-panel--raise' : '', className]
+        .filter(Boolean)
+        .join(' ')}
     >
-      {children}
+      <div className={['d3-panel__body', bodyPadding].filter(Boolean).join(' ')}>{children}</div>
     </div>
   );
 }

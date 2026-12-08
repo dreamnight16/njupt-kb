@@ -6,12 +6,12 @@ import { ArrowLeft, ExternalLink, GraduationCap } from 'lucide-react';
 import api from '@/lib/api';
 import type { BaoyanExperience, BaoyanPolicy, Paginated } from '@/types';
 import { formatDate } from '@/lib/format';
-import { EmptyState, ErrorNote, Loading, Pager } from '@/components/kb/parts';
+import { EmptyState, ErrorNote, Loading, PageHead, Pager } from '@/components/kb/parts';
 
 type Tab = 'policies' | 'experiences';
 
 function Value({ value }: { value: unknown }) {
-  if (value === null || value === undefined || value === '') return <span className="kb-meta">未标注</span>;
+  if (value === null || value === undefined || value === '') return <span className="d3-small">未标注</span>;
   if (Array.isArray(value)) return <>{value.map((item) => String(item)).join('、')}</>;
   if (typeof value === 'object') {
     return (
@@ -73,47 +73,67 @@ export default function BaoyanPage() {
   const items = experiences?.items ?? [];
 
   return (
-    <div className="kb-page">
-      <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
-      <header className="kb-pagehead">
-        <div>
-          <p className="kb-kicker">GRADUATE RECOMMENDATION / 保研</p>
-          <h1>保研政策与经验</h1>
-          <p className="kb-lede">
-            政策按学院与年份索引，字段以来源链接原文为准；经验由用户投稿，未核验的内容会明确标出。
-            这里不做 AI 预测，也不展示虚构的录取概率。
-          </p>
-        </div>
-        <aside className="kb-pagehead-aside">
-          <span className="mono">POLICY FIELDS / SOURCE LINKED</span>
-        </aside>
-      </header>
+    <div className="d3-page">
+      <Link href="/" className="kb-back">
+        <ArrowLeft aria-hidden="true" /> HOME
+      </Link>
+      <PageHead
+        kicker="GRADUATE RECOMMENDATION / 保研"
+        title="保研政策与经验"
+        lede="政策按学院与年份索引，字段以来源链接原文为准；经验由用户投稿，未核验的内容会明确标出。这里不做 AI 预测，也不展示虚构的录取概率。"
+        aside={<span className="d3-mono">POLICY FIELDS / SOURCE LINKED</span>}
+      />
 
-      <div className="kb-tabs" role="tablist" aria-label="保研内容">
-        <button type="button" role="tab" aria-selected={tab === 'policies'} className={'kb-tab' + (tab === 'policies' ? ' on' : '')} onClick={() => { setTab('policies'); setError(''); }}>
+      <div className="d3-tabs" role="tablist" aria-label="保研内容">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'policies'}
+          className="d3-tab"
+          onClick={() => {
+            setTab('policies');
+            setError('');
+          }}
+        >
           政策
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'experiences'} className={'kb-tab' + (tab === 'experiences' ? ' on' : '')} onClick={() => { setTab('experiences'); setPage(1); setError(''); }}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'experiences'}
+          className="d3-tab"
+          onClick={() => {
+            setTab('experiences');
+            setPage(1);
+            setError('');
+          }}
+        >
           经验
         </button>
       </div>
 
-      {error ? <ErrorNote message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : null}
-      {loading ? <Loading label={tab === 'policies' ? '正在读取政策…' : '正在读取经验…'} /> : null}
+      <div className="d3-mt-4 d3-stack">
+        {error ? <ErrorNote message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : null}
+        {loading ? <Loading label={tab === 'policies' ? '正在读取政策…' : '正在读取经验…'} /> : null}
+      </div>
 
       {!loading && tab === 'policies' ? (
         <>
           <div className="kb-toolbar">
-            <label className="kb-select">
-              <GraduationCap aria-hidden="true" />
-              <select value={year} onChange={(event) => setYear(event.target.value)} aria-label="按年份筛选">
-                <option value="">全部年份</option>
-                {years.map((value) => (
-                  <option key={value} value={value}>{value} 年</option>
-                ))}
-              </select>
+            <label className="d3-field--inline">
+              <GraduationCap aria-hidden="true" style={{ width: 14, height: 14 }} />
+              <span className="d3-select">
+                <select value={year} onChange={(event) => setYear(event.target.value)} aria-label="按年份筛选">
+                  <option value="">全部年份</option>
+                  {years.map((value) => (
+                    <option key={value} value={value}>
+                      {value} 年
+                    </option>
+                  ))}
+                </select>
+              </span>
             </label>
-            <span className="kb-meta">{visiblePolicies.length} 条政策</span>
+            <span className="d3-mono">{visiblePolicies.length} 条政策</span>
           </div>
           {visiblePolicies.length === 0 ? (
             <EmptyState
@@ -121,34 +141,60 @@ export default function BaoyanPage() {
               description="数据库中没有对应年份的政策记录。政策内容需由有来源链接的投稿建立，页面不会生成占位条款。"
             />
           ) : (
-            <div className="kb-cards kb-cards-2">
+            <div className="kb-cards kb-cards--2">
               {visiblePolicies.map((policy) => (
-                <article key={policy.id} className="kb-card">
-                  <div className="kb-card-top">
-                    <span className="kb-pill">{policy.year} 年</span>
-                    <span className="mono">{policy.is_verified ? 'VERIFIED' : 'UNVERIFIED'}</span>
+                <article key={policy.id} className="d3-card">
+                  <div className="d3-card__body">
+                    <div className="d3-card__top">
+                      <span className="d3-badge d3-badge--signal">{policy.year} 年</span>
+                      <span className="d3-caption">{policy.is_verified ? 'VERIFIED' : 'UNVERIFIED'}</span>
+                    </div>
+                    <h2 className="d3-card__title">
+                      {policy.total_quota ? '总名额 ' + policy.total_quota : '名额未标注'}
+                    </h2>
+                    <dl className="kb-facts">
+                      <div>
+                        <dt>GPA 下限</dt>
+                        <dd>
+                          <Value value={policy.gpa_min} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>排名要求</dt>
+                        <dd>
+                          <Value value={policy.gpa_rank_requirement} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>综合公式</dt>
+                        <dd>
+                          <Value value={policy.comprehensive_formula} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>常规 / 专项</dt>
+                        <dd>
+                          {policy.regular_quota ?? '—'} / {policy.special_quota ?? '—'}
+                        </dd>
+                      </div>
+                    </dl>
+                    {policy.timeline ? (
+                      <details className="kb-details">
+                        <summary>时间线</summary>
+                        <Value value={policy.timeline} />
+                      </details>
+                    ) : null}
+                    <p className="d3-small">
+                      来源类型：{policy.source_type || '未标注'} · 收录于 {formatDate(policy.created_at)}
+                    </p>
+                    {policy.source_url ? (
+                      <a href={policy.source_url} target="_blank" rel="noreferrer" className="d3-link d3-small">
+                        查看来源原文
+                      </a>
+                    ) : (
+                      <span className="d3-small">没有来源链接，请谨慎引用。</span>
+                    )}
                   </div>
-                  <h2>{policy.total_quota ? '总名额 ' + policy.total_quota : '名额未标注'}</h2>
-                  <dl className="kb-facts">
-                    <div><dt>GPA 下限</dt><dd><Value value={policy.gpa_min} /></dd></div>
-                    <div><dt>排名要求</dt><dd><Value value={policy.gpa_rank_requirement} /></dd></div>
-                    <div><dt>综合公式</dt><dd><Value value={policy.comprehensive_formula} /></dd></div>
-                    <div><dt>常规 / 专项</dt><dd>{policy.regular_quota ?? '—'} / {policy.special_quota ?? '—'}</dd></div>
-                  </dl>
-                  {policy.timeline ? (
-                    <details className="kb-details">
-                      <summary>时间线</summary>
-                      <Value value={policy.timeline} />
-                    </details>
-                  ) : null}
-                  <p className="kb-meta">来源类型：{policy.source_type || '未标注'} · 收录于 {formatDate(policy.created_at)}</p>
-                  {policy.source_url ? (
-                    <a href={policy.source_url} target="_blank" rel="noreferrer" className="d-mini">
-                      查看来源原文 <ExternalLink aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <span className="kb-meta">没有来源链接，请谨慎引用。</span>
-                  )}
                 </article>
               ))}
             </div>
@@ -164,22 +210,27 @@ export default function BaoyanPage() {
               description="经验投稿为空。页面不会用模板文章填充，欢迎从真实经历开始。"
             />
           ) : (
-            <div className="kb-articles">
+            <div className="kb-cards kb-cards--2 d3-mt-4">
               {items.map((experience) => (
-                <article key={experience.id} className="kb-article kb-article-list">
+                <article key={experience.id} className="kb-article">
                   <div className="kb-card-top">
-                    <span className="kb-pill">{experience.year}</span>
-                    <span className="mono">{experience.offer_result || '结果未标注'}</span>
+                    <span className="d3-badge d3-badge--signal">{experience.year}</span>
+                    <span className="d3-caption">{experience.offer_result || '结果未标注'}</span>
                   </div>
-                  <h2>{experience.target_university} · {experience.target_major || '专业未标注'}</h2>
-                  <p className="kb-meta">
-                    {experience.target_college || '学院未标注'} · GPA {experience.gpa ?? '未标注'} · 排名 {experience.gpa_rank || '未标注'}
+                  <h2>
+                    {experience.target_university} · {experience.target_major || '专业未标注'}
+                  </h2>
+                  <p className="d3-small">
+                    {experience.target_college || '学院未标注'} · GPA {experience.gpa ?? '未标注'} · 排名{' '}
+                    {experience.gpa_rank || '未标注'}
                   </p>
-                  <p>{experience.advice || experience.summer_camp_experience || '作者没有留下公开建议。'}</p>
+                  <p className="kb-prose">
+                    {experience.advice || experience.summer_camp_experience || '作者没有留下公开建议。'}
+                  </p>
                   {experience.pre_interview_experience ? (
                     <details className="kb-details">
                       <summary>预推免经历</summary>
-                      <p>{experience.pre_interview_experience}</p>
+                      <p className="d3-small">{experience.pre_interview_experience}</p>
                     </details>
                   ) : null}
                   {experience.interview_questions ? (
@@ -188,7 +239,7 @@ export default function BaoyanPage() {
                       <Value value={experience.interview_questions} />
                     </details>
                   ) : null}
-                  <div className="kb-meta-line">
+                  <div className="kb-note">
                     <span>{experience.helpful_count} 人觉得有帮助</span>
                     <span>{experience.view_count} 次浏览</span>
                   </div>

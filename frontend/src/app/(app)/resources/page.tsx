@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Search, SlidersHorizontal, Upload } from 'lucide-react';
+import { ArrowLeft, Search, Upload } from 'lucide-react';
 import api from '@/lib/api';
 import type { Paginated, Resource } from '@/types';
 import { formatDate, RESOURCE_TYPES, typeLabel } from '@/lib/format';
-import { EmptyState, ErrorNote, Loading, Pager } from '@/components/kb/parts';
+import { EmptyState, ErrorNote, Loading, PageHead, Pager } from '@/components/kb/parts';
 
 const sortOptions = [
   { value: 'newest', label: '最新上传' },
@@ -64,26 +64,23 @@ export default function ResourcesPage() {
   const items = data?.items ?? [];
 
   return (
-    <div className="kb-page">
-      <header className="kb-pagehead">
-        <div>
-          <Link href="/" className="kb-back mono"><ArrowLeft aria-hidden="true" /> HOME</Link>
-          <p className="kb-kicker">RESOURCE / 课程资料</p>
-          <h1>课程资料库</h1>
-          <p className="kb-lede">
-            资料按课程、类型与上传时间索引。搜索使用后端的 title/description 匹配；
-            没有结果时不会补推荐内容。
-          </p>
-        </div>
-        <aside className="kb-pagehead-aside">
-          <Link href="/upload" className="d-btn">
-            <Upload aria-hidden="true" /> 上传资料
+    <div className="d3-page">
+      <Link href="/" className="kb-back">
+        <ArrowLeft aria-hidden="true" /> HOME
+      </Link>
+      <PageHead
+        kicker="RESOURCE / 课程资料"
+        title="课程资料库"
+        lede="资料按课程、类型与上传时间索引。搜索使用后端的 title/description 匹配；没有结果时不会补推荐内容。"
+        aside={
+          <Link href="/upload" className="d3-btn d3-btn--primary d3-btn--sm">
+            <Upload aria-hidden="true" style={{ width: 12, height: 12 }} /> 上传资料
           </Link>
-        </aside>
-      </header>
+        }
+      />
 
       <div className="kb-toolbar">
-        <div className="kb-searchline">
+        <div className="kb-search kb-search--inline">
           <Search aria-hidden="true" />
           <input
             value={q}
@@ -95,8 +92,7 @@ export default function ResourcesPage() {
             aria-label="搜索资料"
           />
         </div>
-        <label className="kb-select">
-          <SlidersHorizontal aria-hidden="true" />
+        <span className="d3-select">
           <select
             value={type}
             onChange={(event) => {
@@ -112,8 +108,8 @@ export default function ResourcesPage() {
               </option>
             ))}
           </select>
-        </label>
-        <label className="kb-select">
+        </span>
+        <span className="d3-select">
           <select
             value={sort}
             onChange={(event) => {
@@ -128,18 +124,27 @@ export default function ResourcesPage() {
               </option>
             ))}
           </select>
-        </label>
+        </span>
       </div>
 
-      <div className="kb-chips">
-        <button type="button" className={'kb-chip' + (type === '' ? ' on' : '')} onClick={() => { setType(''); setPage(1); }}>
+      <div className="d3-cluster">
+        <button
+          type="button"
+          className="d3-chip"
+          aria-pressed={type === ''}
+          onClick={() => {
+            setType('');
+            setPage(1);
+          }}
+        >
           全部
         </button>
         {RESOURCE_TYPES.map((item) => (
           <button
             key={item.value}
             type="button"
-            className={'kb-chip' + (type === item.value ? ' on' : '')}
+            className="d3-chip"
+            aria-pressed={type === item.value}
             onClick={() => {
               setType(item.value);
               setPage(1);
@@ -150,44 +155,54 @@ export default function ResourcesPage() {
         ))}
       </div>
 
-      {error ? <ErrorNote message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : null}
+      <div className="d3-stack d3-mt-4">
+        {error ? <ErrorNote message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : null}
+      </div>
 
       {loading ? (
         <Loading label="正在读取资料列表…" />
       ) : items.length === 0 ? (
         <EmptyState
           title="没有匹配的资料"
-          description={q || type ? '当前筛选条件下没有记录。可以清空搜索词或切换类型。' : '资料库为空。上传第一份资料后，这里会显示真实条目。'}
+          description={
+            q || type
+              ? '当前筛选条件下没有记录。可以清空搜索词或切换类型。'
+              : '资料库为空。上传第一份资料后，这里会显示真实条目。'
+          }
           actionHref="/upload"
           actionLabel="上传资料"
         />
       ) : (
         <>
-          <div className="kb-list-meta mono">
+          <div className="kb-list-meta">
             <span>{data?.total ?? 0} 条记录</span>
-            <span>PAGE {data?.page ?? 1} / {data?.pages || 1}</span>
+            <span>
+              PAGE {data?.page ?? 1} / {data?.pages || 1}
+            </span>
           </div>
           <div className="kb-cards">
             {items.map((resource) => (
-              <Link key={resource.id} href={'/resources/' + resource.id} className="kb-card kb-card-link">
-                <div className="kb-card-top">
-                  <span className="kb-pill">{typeLabel(resource.resource_type)}</span>
-                  <span className="mono">{resource.year || '—'}</span>
-                </div>
-                <h2>{resource.title}</h2>
-                <p>{resource.description || '暂无描述。'}</p>
-                <div className="kb-meta-line">
-                  <span>{resource.course_name || '课程未标注'}</span>
-                  <span>{resource.college_name || '学院未标注'}</span>
-                </div>
-                <div className="kb-card-foot">
-                  <span>{resource.uploader_name || '匿名上传'}</span>
-                  <span>{formatDate(resource.created_at)}</span>
-                </div>
-                <div className="kb-card-stats mono">
-                  <span>{resource.download_count} 下载</span>
-                  <span>{resource.view_count} 浏览</span>
-                  <span>{resource.avg_rating ? resource.avg_rating.toFixed(1) : '—'} 评分</span>
+              <Link key={resource.id} href={'/resources/' + resource.id} className="d3-card">
+                <div className="d3-card__body">
+                  <div className="d3-card__top">
+                    <span className="d3-badge">{typeLabel(resource.resource_type)}</span>
+                    <span className="d3-caption">{resource.year || '—'}</span>
+                  </div>
+                  <h2 className="d3-card__title">{resource.title}</h2>
+                  <p className="d3-card__excerpt">{resource.description || '暂无描述。'}</p>
+                  <div className="d3-card__meta">
+                    <span>{resource.course_name || '课程未标注'}</span>
+                    <span>{resource.college_name || '学院未标注'}</span>
+                  </div>
+                  <div className="d3-card__foot">
+                    <span>{resource.uploader_name || '匿名上传'}</span>
+                    <span>{formatDate(resource.created_at)}</span>
+                  </div>
+                  <div className="d3-card__meta">
+                    <span>{resource.download_count} 下载</span>
+                    <span>{resource.view_count} 浏览</span>
+                    <span>{resource.avg_rating ? resource.avg_rating.toFixed(1) : '—'} 评分</span>
+                  </div>
                 </div>
               </Link>
             ))}

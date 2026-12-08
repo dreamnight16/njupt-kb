@@ -1,0 +1,3538 @@
+{
+  "generatedAt": "2026-12-08T14:38:28.667Z",
+  "base": "http://127.0.0.1:3200",
+  "pass": false,
+  "failures": 40,
+  "results": [
+    {
+      "route": "/resources",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/resources",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 39,
+          "elements": 93,
+          "distinctFontSizes": 7,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 13,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "input",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "sel": "button.d3-chip",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 6
+    },
+    {
+      "route": "/baoyan",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/baoyan",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 51,
+          "elements": 100,
+          "distinctFontSizes": 8,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          20,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/competitions",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/competitions",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 182,
+          "elements": 295,
+          "distinctFontSizes": 8,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          20,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 9,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/transfer",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/transfer",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 39,
+          "elements": 103,
+          "distinctFontSizes": 8,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          20,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/kaoyan",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/kaoyan",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 36,
+          "elements": 83,
+          "distinctFontSizes": 7,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        },
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        },
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        }
+      ],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 6
+    },
+    {
+      "route": "/ai",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/ai",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 44,
+          "elements": 120,
+          "distinctFontSizes": 8,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          15,
+          16,
+          18,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/profile",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/profile",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 104,
+          "elements": 187,
+          "distinctFontSizes": 11,
+          "distinctColors": 6
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          15,
+          16,
+          18,
+          20,
+          26,
+          34,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/search?q=数据结构",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/search?q=%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 41,
+          "elements": 87,
+          "distinctFontSizes": 8,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          15,
+          16,
+          18,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 12,
+        "bad": [
+          {
+            "sel": "button.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "button.d3-chip",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "input",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 6
+    },
+    {
+      "route": "/upload",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/upload",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 43,
+          "elements": 126,
+          "distinctFontSizes": 10,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          18,
+          20,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 15,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "input#course-search",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 4
+    },
+    {
+      "route": "/resources/f83a21ba-bf87-4046-bde6-0f9a385e5ffd",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/resources/f83a21ba-bf87-4046-bde6-0f9a385e5ffd",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 73,
+          "elements": 177,
+          "distinctFontSizes": 9,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          20,
+          26
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 12,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "button.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/resources",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/resources",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [
+          {
+            "sel": "div.d3-frame > header.d3-topbar > a.d3-topbar__brand > span",
+            "text": "NJUPT / ARCHIVE",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 9,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "首页",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "资源",
+            "ratio": 1.02,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(237, 239, 233)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "保研",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "竞赛",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "转专业",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "考研",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "知识问答",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "我的",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-app.kb-app > div.d3-frame > header.d3-topbar > span.d3-topbar__meta",
+            "text": "数据源 / 后端 API",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > a.d3-btn.d3-btn--ghost > span.kb-user__name",
+            "text": "测试学生",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 12,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > a.kb-back",
+            "text": "HOME",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > header.d3-page-head > p.d3-kicker",
+            "text": "RESOURCE / 课程资料",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > header.d3-page-head > p.d3-lede.d3-page-lede",
+            "text": "资料按课程、类型与上传时间索引。搜索使用后端的 title/description 匹配；没有结果时",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 18,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-cluster > button.d3-chip",
+            "text": "试卷",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-cluster > button.d3-chip",
+            "text": "课件",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-cluster > button.d3-chip",
+            "text": "笔记",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-cluster > button.d3-chip",
+            "text": "复习资料",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-cluster > button.d3-chip",
+            "text": "实验报告",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-cluster > button.d3-chip",
+            "text": "教材",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-cluster > button.d3-chip",
+            "text": "代码",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-cluster > button.d3-chip",
+            "text": "其他",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.kb-loading > span.d3-status.d3-status--live",
+            "text": "读取中",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 9,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.kb-loading > span",
+            "text": "正在读取资料列表…",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          }
+        ],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 39,
+          "elements": 93,
+          "distinctFontSizes": 7,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 13,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-topbar__link",
+            "why": "low contrast",
+            "ratio": 1.15,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-btn.d3-btn--ghost",
+            "why": "low contrast",
+            "ratio": 1.15,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "button.d3-btn.d3-btn--ghost",
+            "why": "low contrast",
+            "ratio": 1.15,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.kb-back",
+            "why": "low contrast",
+            "ratio": 2.91,
+            "color": "rgb(133, 140, 133)"
+          },
+          {
+            "sel": "a.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "input",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "sel": "button.d3-chip",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 33
+    },
+    {
+      "route": "/baoyan",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/baoyan",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [
+          {
+            "sel": "div.d3-frame > header.d3-topbar > a.d3-topbar__brand > span",
+            "text": "NJUPT / ARCHIVE",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 9,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "首页",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "资源",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "保研",
+            "ratio": 1.02,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(237, 239, 233)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "竞赛",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "转专业",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "考研",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "知识问答",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > nav.d3-topbar__nav > a.d3-topbar__link",
+            "text": "我的",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-app.kb-app > div.d3-frame > header.d3-topbar > span.d3-topbar__meta",
+            "text": "数据源 / 后端 API",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.d3-frame > header.d3-topbar > a.d3-btn.d3-btn--ghost > span.kb-user__name",
+            "text": "测试学生",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 12,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > a.kb-back",
+            "text": "HOME",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > header.d3-page-head > p.d3-kicker",
+            "text": "GRADUATE RECOMMENDATION / 保研",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > header.d3-page-head > p.d3-lede.d3-page-lede",
+            "text": "政策按学院与年份索引，字段以来源链接原文为准；经验由用户投稿，未核验的内容会明确标出。这里不做 AI",
+            "ratio": 1.67,
+            "need": 4.5,
+            "fs": 18,
+            "fg": "rgb(180, 186, 179)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-tabs > button.d3-tab",
+            "text": "政策",
+            "ratio": 1.02,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(237, 239, 233)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "main#main > div.d3-page > div.d3-tabs > button.d3-tab",
+            "text": "经验",
+            "ratio": 2.91,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(236,236,230)"
+          },
+          {
+            "sel": "div.kb-cards.kb-cards--2 > article.d3-card > div.d3-card__body > h2.d3-card__title",
+            "text": "总名额 85",
+            "ratio": 1,
+            "need": 3,
+            "fs": 20,
+            "fg": "rgb(18, 20, 15)",
+            "bg": "rgb(17,20,22)"
+          }
+        ],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 51,
+          "elements": 100,
+          "distinctFontSizes": 8,
+          "distinctColors": 6
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          20,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-topbar__link",
+            "why": "low contrast",
+            "ratio": 1.15,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-btn.d3-btn--ghost",
+            "why": "low contrast",
+            "ratio": 1.15,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "button.d3-btn.d3-btn--ghost",
+            "why": "low contrast",
+            "ratio": 1.15,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.kb-back",
+            "why": "low contrast",
+            "ratio": 2.91,
+            "color": "rgb(133, 140, 133)"
+          },
+          {
+            "sel": "button.d3-tab",
+            "why": "low contrast",
+            "ratio": 1.15,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 24
+    },
+    {
+      "route": "/competitions",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/competitions",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 182,
+          "elements": 295,
+          "distinctFontSizes": 8,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          20,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 9,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/transfer",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/transfer",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 39,
+          "elements": 103,
+          "distinctFontSizes": 8,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          20,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/kaoyan",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/kaoyan",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 36,
+          "elements": 83,
+          "distinctFontSizes": 7,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        },
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        },
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        }
+      ],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 6
+    },
+    {
+      "route": "/ai",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/ai",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 44,
+          "elements": 120,
+          "distinctFontSizes": 8,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          15,
+          16,
+          18,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/profile",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/profile",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 47,
+          "elements": 113,
+          "distinctFontSizes": 10,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          15,
+          16,
+          18,
+          20,
+          26,
+          34,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loading",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 4
+    },
+    {
+      "route": "/search?q=数据结构",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/search?q=%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 41,
+          "elements": 87,
+          "distinctFontSizes": 8,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          15,
+          16,
+          18,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 12,
+        "bad": [
+          {
+            "sel": "button.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "button.d3-chip",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "input",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 6
+    },
+    {
+      "route": "/upload",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/upload",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 43,
+          "elements": 126,
+          "distinctFontSizes": 10,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          18,
+          20,
+          74.9
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 15,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "input#course-search",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 4
+    },
+    {
+      "route": "/resources/f83a21ba-bf87-4046-bde6-0f9a385e5ffd",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3200/resources/f83a21ba-bf87-4046-bde6-0f9a385e5ffd",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 73,
+          "elements": 177,
+          "distinctFontSizes": 9,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          20,
+          26
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 12,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-rail__mark",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "button.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 4
+    },
+    {
+      "route": "/resources",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/resources",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 27,
+          "elements": 70,
+          "distinctFontSizes": 5,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 11,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "input",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "sel": "button.d3-chip",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 5
+    },
+    {
+      "route": "/baoyan",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/baoyan",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 39,
+          "elements": 77,
+          "distinctFontSizes": 6,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          20,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 2
+    },
+    {
+      "route": "/competitions",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/competitions",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 170,
+          "elements": 272,
+          "distinctFontSizes": 6,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          20,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 7,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 2
+    },
+    {
+      "route": "/transfer",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/transfer",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 27,
+          "elements": 80,
+          "distinctFontSizes": 6,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          20,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 2
+    },
+    {
+      "route": "/kaoyan",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/kaoyan",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 24,
+          "elements": 60,
+          "distinctFontSizes": 5,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        },
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        },
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        }
+      ],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 5
+    },
+    {
+      "route": "/ai",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/ai",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 32,
+          "elements": 97,
+          "distinctFontSizes": 6,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          16,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 2
+    },
+    {
+      "route": "/profile",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/profile",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 92,
+          "elements": 164,
+          "distinctFontSizes": 9,
+          "distinctColors": 6
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          16,
+          20,
+          26,
+          34,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 1
+    },
+    {
+      "route": "/search?q=数据结构",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/search?q=%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 29,
+          "elements": 64,
+          "distinctFontSizes": 6,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          16,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "button.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "button.d3-chip",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "input",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 5
+    },
+    {
+      "route": "/upload",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/upload",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 31,
+          "elements": 103,
+          "distinctFontSizes": 8,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          16,
+          20,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 13,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "input#course-search",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/resources/f83a21ba-bf87-4046-bde6-0f9a385e5ffd",
+      "theme": "paper",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/resources/f83a21ba-bf87-4046-bde6-0f9a385e5ffd",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 61,
+          "elements": 154,
+          "distinctFontSizes": 8,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          16,
+          20,
+          26
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          },
+          {
+            "sel": "button.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 2.61,
+            "color": "rgb(10, 98, 102)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/resources",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/resources",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 27,
+          "elements": 70,
+          "distinctFontSizes": 5,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 11,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "input",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "sel": "button.d3-chip",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 5
+    },
+    {
+      "route": "/baoyan",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/baoyan",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 39,
+          "elements": 77,
+          "distinctFontSizes": 6,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          20,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 2
+    },
+    {
+      "route": "/competitions",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/competitions",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 170,
+          "elements": 272,
+          "distinctFontSizes": 6,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          20,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 7,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 2
+    },
+    {
+      "route": "/transfer",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/transfer",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 27,
+          "elements": 80,
+          "distinctFontSizes": 6,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          20,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 2
+    },
+    {
+      "route": "/kaoyan",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/kaoyan",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 24,
+          "elements": 60,
+          "distinctFontSizes": 5,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          16,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        },
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        },
+        {
+          "tag": "button",
+          "cls": "kb-card-button",
+          "h": 114
+        }
+      ],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 5
+    },
+    {
+      "route": "/ai",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/ai",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 32,
+          "elements": 97,
+          "distinctFontSizes": 6,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          16,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 2
+    },
+    {
+      "route": "/profile",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/profile",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [
+          {
+            "sel": "aside.d3-panel.d3-panel--flush > ol.kb-leaderboard > li.is-me > span",
+            "text": "01",
+            "ratio": 3.93,
+            "need": 4.5,
+            "fs": 10,
+            "fg": "rgb(133, 140, 133)",
+            "bg": "rgb(18,51,53)"
+          }
+        ],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 92,
+          "elements": 164,
+          "distinctFontSizes": 9,
+          "distinctColors": 6
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          16,
+          20,
+          26,
+          34,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": true,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 8,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 2
+    },
+    {
+      "route": "/search?q=数据结构",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/search?q=%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 29,
+          "elements": 64,
+          "distinctFontSizes": 6,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          12,
+          13,
+          16,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "button.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "button.d3-chip",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "input",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 5
+    },
+    {
+      "route": "/upload",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/upload",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 31,
+          "elements": 103,
+          "distinctFontSizes": 8,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          16,
+          20,
+          36
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 13,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "input#course-search",
+            "why": "no visual change",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    },
+    {
+      "route": "/resources/f83a21ba-bf87-4046-bde6-0f9a385e5ffd",
+      "theme": "terminal",
+      "width": 390,
+      "audit": {
+        "url": "http://127.0.0.1:3200/resources/f83a21ba-bf87-4046-bde6-0f9a385e5ffd",
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "doc": {
+          "scrollWidth": 390,
+          "clientWidth": 390
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 61,
+          "elements": 154,
+          "distinctFontSizes": 8,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          16,
+          20,
+          26
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "focus": {
+        "checked": 10,
+        "bad": [
+          {
+            "sel": "a.d3-skip-link",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          },
+          {
+            "sel": "button.d3-btn.d3-btn--primary",
+            "why": "low contrast",
+            "ratio": 1.18,
+            "color": "rgb(111, 240, 242)"
+          }
+        ]
+      },
+      "errors": [],
+      "bad": 3
+    }
+  ]
+}

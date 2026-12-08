@@ -40,37 +40,42 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="kb-split">
-      <section className="kb-auth-side">
-        <div className="kb-top-name">
-          <strong style={{ fontFamily: 'var(--type-mono)', fontSize: 11, letterSpacing: '.14em' }}>
-            NJUPT / KNOWLEDGE ARCHIVE
-          </strong>
-        </div>
+    <div className="kb-auth-split">
+      <section className="kb-auth-aside">
+        <span className="d3-kicker">NJUPT / KNOWLEDGE ARCHIVE</span>
         <div>
-          <p className="kb-kicker" style={{ color: 'var(--sys-bg)' }}>开放 · 可检索 · 有来源</p>
-          <h1>知<br />库</h1>
-          <p>
-            课程试卷、保研政策、竞赛信息与转专业记录。每条数据都标明来源；
-            没有数据时显示为空，不用占位内容冒充统计。
+          <p className="d3-kicker">开放 · 可检索 · 有来源</p>
+          <h1 className="kb-auth-title d3-mt-3">
+            知
+            <br />
+            库
+          </h1>
+          <p className="d3-mt-4">
+            课程试卷、保研政策、竞赛信息与转专业记录。每条数据都标明来源；没有数据时显示为空，不用占位内容冒充统计。
           </p>
         </div>
-        <p className="mono" style={{ opacity: 0.55 }}>FORK BOUNDARY / LOCAL ONLY</p>
+        <p className="d3-caption">FORK BOUNDARY / LOCAL ONLY</p>
       </section>
 
       <section className="kb-auth-form">
         <form onSubmit={onSubmit} noValidate>
-          <span className="mono">MEMBER ACCESS</span>
+          <span className="d3-kicker">MEMBER ACCESS</span>
           <h2>登录知识库</h2>
-          <p style={{ margin: 0, color: 'var(--sys-muted)', fontSize: 13 }}>
-            使用本站注册的账号。系统不保存南邮统一身份认证凭据。
-          </p>
-          {error ? <div className="kb-error" role="alert">{error}</div> : null}
-          <div className="kb-field">
-            <label htmlFor="login-email">邮箱</label>
+          <p className="d3-small">使用本站注册的账号。系统不保存南邮统一身份认证凭据。</p>
+          {error ? (
+            <div className="kb-error" role="alert">
+              {error}
+            </div>
+          ) : null}
+          <div className="d3-field">
+            <div className="d3-field__head">
+              <label className="d3-label" htmlFor="login-email">
+                邮箱
+              </label>
+            </div>
             <input
               id="login-email"
-              className="kb-input"
+              className="d3-input"
               type="email"
               autoComplete="email"
               value={email}
@@ -78,11 +83,15 @@ export default function LoginPage() {
               placeholder="name@njupt.edu.cn"
             />
           </div>
-          <div className="kb-field">
-            <label htmlFor="login-password">密码</label>
+          <div className="d3-field">
+            <div className="d3-field__head">
+              <label className="d3-label" htmlFor="login-password">
+                密码
+              </label>
+            </div>
             <input
               id="login-password"
-              className="kb-input"
+              className="d3-input"
               type="password"
               autoComplete="current-password"
               value={password}
@@ -90,14 +99,17 @@ export default function LoginPage() {
               placeholder="至少 6 位"
             />
           </div>
-          <button type="submit" className="d-btn" disabled={pending}>
-            <LockKeyhole aria-hidden="true" />
+          <button type="submit" className="d3-btn d3-btn--primary d3-btn--lg" disabled={pending}>
+            <LockKeyhole aria-hidden="true" style={{ width: 14, height: 14 }} />
             {pending ? '正在校验…' : '进入知识库'}
           </button>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--sys-muted)' }}>
-            还没有账号？<Link href="/register" style={{ color: 'var(--sys-ink)', fontWeight: 800, textDecoration: 'underline', textUnderlineOffset: '3px' }}>注册</Link>
-            <span style={{ margin: '0 8px' }}>·</span>
-            <Link href="/" style={{ fontWeight: 700 }}>返回公开首页 <ArrowUpRight style={{ display: 'inline', width: 12, height: 12 }} /></Link>
+          <p className="kb-auth-foot">
+            还没有账号？
+            <Link href="/register">注册</Link>
+            <span> · </span>
+            <Link href="/">
+              返回公开首页 <ArrowUpRight style={{ display: 'inline', width: 12, height: 12 }} />
+            </Link>
           </p>
         </form>
       </section>

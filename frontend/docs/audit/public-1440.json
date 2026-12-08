@@ -1,0 +1,228 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-08T14:08:34.543Z",
+    "base": "http://127.0.0.1:3100",
+    "pass": false,
+    "failures": 2
+  },
+  "results": [
+    {
+      "url": "http://127.0.0.1:3100/login",
+      "route": "/login",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3100/login",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 8,
+          "elements": 21,
+          "distinctFontSizes": 3,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          10,
+          12,
+          13
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "errors": [],
+      "shot": null
+    },
+    {
+      "url": "http://127.0.0.1:3100/register",
+      "route": "/register",
+      "theme": "paper",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3100/register",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 19,
+          "elements": 47,
+          "distinctFontSizes": 5,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          10,
+          12,
+          13,
+          19.5,
+          26
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "errors": [
+        {
+          "kind": "http",
+          "text": "404 http://127.0.0.1:3100/_next/static/chunks/3iqcfm5byydqy.css"
+        }
+      ],
+      "shot": null
+    },
+    {
+      "url": "http://127.0.0.1:3100/login",
+      "route": "/login",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3100/login",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 8,
+          "elements": 21,
+          "distinctFontSizes": 3,
+          "distinctColors": 5
+        },
+        "fontSizes": [
+          10,
+          12,
+          13
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "errors": [],
+      "shot": null
+    },
+    {
+      "url": "http://127.0.0.1:3100/register",
+      "route": "/register",
+      "theme": "terminal",
+      "width": 1440,
+      "audit": {
+        "url": "http://127.0.0.1:3100/register",
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "doc": {
+          "scrollWidth": 1440,
+          "clientWidth": 1440
+        },
+        "tiny": [],
+        "contrast": [],
+        "gradients": [],
+        "blur": [],
+        "backdrop": [],
+        "softShadow": [],
+        "radius": [],
+        "tap": [],
+        "clipped": [],
+        "lineHeight": [],
+        "lineLength": [],
+        "overlap": [],
+        "counts": {
+          "textNodes": 19,
+          "elements": 47,
+          "distinctFontSizes": 5,
+          "distinctColors": 4
+        },
+        "fontSizes": [
+          10,
+          12,
+          13,
+          19.5,
+          26
+        ],
+        "overflowX": 0
+      },
+      "fonts": {
+        "status": "loaded",
+        "serif": true,
+        "sans": true,
+        "narrow": false,
+        "mono": true
+      },
+      "controls": [],
+      "errors": [
+        {
+          "kind": "http",
+          "text": "404 http://127.0.0.1:3100/_next/static/chunks/3iqcfm5byydqy.css"
+        }
+      ],
+      "shot": null
+    }
+  ]
+}
