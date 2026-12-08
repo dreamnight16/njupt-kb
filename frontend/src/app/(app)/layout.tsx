@@ -96,10 +96,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
           <div className="d-topact">
             <Link href="/search" className="d-mini" aria-label="搜索">
-              <Search aria-hidden="true" /> 搜索
+              <Search aria-hidden="true" /> <span className="kb-mini-label">搜索</span>
             </Link>
             <Link href="/upload" className="d-mini" aria-label="上传资料">
-              <Upload aria-hidden="true" /> 上传
+              <Upload aria-hidden="true" /> <span className="kb-mini-label">上传</span>
             </Link>
             <Link href="/profile" className="kb-user" aria-label="个人中心">
               <span className="kb-avatar" aria-hidden="true">

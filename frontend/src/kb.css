@@ -145,7 +145,7 @@
 .kb-rail { padding-bottom:18px; }
 .kb-rail-mark { display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px 18px; text-align:center; }
 .kb-rail-mark strong { font-size:10px; line-height:1.25; letter-spacing:.04em; }
-.kb-rail .d-rbtn span { font-family:var(--type-mono); font-size:8px; letter-spacing:.08em; }
+.kb-rail .d-rbtn span { font-family:var(--type-mono); font-size:var(--text-meta); letter-spacing:.08em; }
 .d-rfoot { margin-top:auto; display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; }
 .kb-boot { min-height:100dvh; display:grid; place-content:center; gap:10px; text-align:center; background:var(--sys-bg); color:var(--sys-ink); padding:24px; }
 .kb-boot strong { font-family:var(--type-display); font-size:24px; letter-spacing:-.02em; }
@@ -232,7 +232,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  font-size: 9px;
+  font-size: var(--text-label);
   letter-spacing: .08em;
   color: var(--sys-muted);
 }
@@ -274,7 +274,7 @@
 .kb-card-link { color: inherit; }
 .kb-card-link:hover { border-color: var(--sys-primary); box-shadow: var(--elev-1); transform: translate(-2px, -2px); }
 .kb-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.kb-card-top .mono { font-size: 9px; color: var(--sys-muted); letter-spacing: .08em; }
+.kb-card-top .mono { font-size: var(--text-label); color: var(--sys-muted); letter-spacing: .08em; }
 .kb-card-foot, .kb-card-stats, .kb-meta-line {
   display: flex;
   flex-wrap: wrap;
@@ -284,7 +284,7 @@
   color: var(--sys-muted);
 }
 .kb-card-foot { padding-top: 10px; border-top: var(--edge) solid var(--sys-line); margin-top: auto; }
-.kb-card-stats { justify-content: flex-start; gap: 14px; font-size: 9px; letter-spacing: .04em; }
+.kb-card-stats { justify-content: flex-start; gap: 14px; font-size: var(--text-label); letter-spacing: .04em; }
 .kb-card-button { text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .kb-cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .kb-list-meta {
@@ -474,7 +474,7 @@
 .kb-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .kb-sources { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; }
 .kb-sources a { display: flex; gap: 8px; align-items: baseline; font-size: 12px; padding: 5px 0; border-top: 1px solid var(--sys-line); }
-.kb-sources .mono { font-size: 9px; color: var(--sys-primary); }
+.kb-sources .mono { font-size: var(--text-label); color: var(--sys-primary); }
 .kb-sources em { font-style: normal; color: var(--sys-muted); font-size: 10px; margin-left: auto; }
 .kb-scope { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 7px; }
 .kb-scope li { display: flex; gap: 7px; align-items: center; font-size: 12px; }
@@ -527,8 +527,22 @@
   .kb-top-name strong { font-size: 14px; white-space: nowrap; }
   .kb-top-name span { display: none; }
   .d-top .d-topact { gap: 5px; margin-left: auto; }
-  .d-top .d-mini { width: 34px; height: 34px; padding: 0; justify-content: center; font-size: 0; letter-spacing: 0; gap: 0; }
+  .d-top .d-mini { width: 34px; height: 34px; padding: 0; justify-content: center; font-size: var(--text-label); letter-spacing: 0; gap: 0; }
   .d-top .d-mini svg { width: 16px; height: 16px; }
+  .d-top .kb-mini-label { display:none; }
   .kb-user > span:not(.kb-avatar) { display: none; }
   .kb-pagehead h1 { font-size: 38px; }
+}
+
+/* Vendored DNDL microtype is below the 10px floor; raise it from the product layer. */
+html body .d-rail .d-rbtn {
+  font-size: var(--text-meta);
+}
+
+html body .d-crumb,
+html body .d-mini,
+html body .d-stat span,
+html body .d-wordrail,
+html body .d-label {
+  font-size: var(--text-label);
 }
