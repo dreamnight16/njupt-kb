@@ -95,7 +95,7 @@ export default function LoginPage() {
             {pending ? '正在校验…' : '进入知识库'}
           </button>
           <p style={{ margin: 0, fontSize: 13, color: 'var(--sys-muted)' }}>
-            还没有账号？<Link href="/register" style={{ color: 'var(--sys-primary)', fontWeight: 800 }}>注册</Link>
+            还没有账号？<Link href="/register" style={{ color: 'var(--sys-ink)', fontWeight: 800, textDecoration: 'underline', textUnderlineOffset: '3px' }}>注册</Link>
             <span style={{ margin: '0 8px' }}>·</span>
             <Link href="/" style={{ fontWeight: 700 }}>返回公开首页 <ArrowUpRight style={{ display: 'inline', width: 12, height: 12 }} /></Link>
           </p>
